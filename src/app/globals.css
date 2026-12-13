@@ -311,7 +311,7 @@ button {
 .menu-badge.is-celebrating { animation: menu-badge-pop 320ms cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes menu-heart-pulse { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.18); } }
 @keyframes menu-badge-pop { 0% { transform: scale(.6); opacity: .6; } 65% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
-.menu-badge { position: absolute; top: 11px; left: 35px; display: grid; place-items: center; min-width: 16px; height: 16px; padding-inline: 2px; border-radius: 100px; background: var(--color-vohu-error); color: white; font-size: 12px; font-weight: 500; line-height: 18px; }
+.menu-badge { position: absolute; z-index: 2; top: 11px; left: 35px; display: grid; place-items: center; min-width: 16px; height: 16px; padding-inline: 2px; border-radius: 100px; background: var(--color-vohu-error); color: white; font-size: 12px; font-weight: 500; line-height: 18px; }
 @media (prefers-reduced-motion: reduce) {
   .menu-card.is-opening { transform: none; transition: none; }
   .menu-stepper, .menu-stepper-minus, .menu-stepper button img { transition: none; }
