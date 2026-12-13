@@ -7,7 +7,7 @@ import FavoritesOverlay from "./favorites-overlay";
 import ProductCard from "./product-card";
 import ProductDetails from "./product-details";
 import SearchOverlay from "./search-overlay";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { categories, products, type Product } from "../lib/menu-products";
 
 const fa = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
@@ -22,6 +22,24 @@ export default function HomePage() {
   const swipe = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
   const suppressProductClick = useRef(false);
   const categoryButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const productGrid = useRef<HTMLDivElement>(null);
+  const previousCategory = useRef(category);
+  useLayoutEffect(() => {
+    if (previousCategory.current === category) return;
+    previousCategory.current = category;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const animations = Array.from(productGrid.current?.children ?? []).map((card, index) =>
+      card.animate(
+        [
+          { opacity: 0, transform: "translateY(24px) scale(.92)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 500, delay: index * 55, easing: "cubic-bezier(.34, 1.3, .64, 1)", fill: "backwards" },
+      ),
+    );
+    return () => animations.forEach(animation => animation.cancel());
+  }, [category]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -95,7 +113,7 @@ export default function HomePage() {
       onClickCapture={event => {
         if (suppressProductClick.current) { event.preventDefault(); event.stopPropagation(); suppressProductClick.current = false; }
       }}>
-      <div className="menu-products">
+      <div className="menu-products" ref={productGrid}>
         {categoryProducts.map(product => (
           <ProductCard key={product.id} product={product} quantity={quantities[product.id] ?? 0}
             onOpen={() => openProduct(product)} onQuantityChange={quantity => changeQuantity(product.id, quantity)} />

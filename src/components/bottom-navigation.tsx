@@ -16,7 +16,7 @@ function prepareTransition(event: React.MouseEvent<HTMLAnchorElement>) {
   const overlay = main.cloneNode(true) as HTMLElement;
   overlay.setAttribute("aria-hidden", "true");
   overlay.inert = true;
-  overlay.querySelector<HTMLElement>(".bottom-navigation-pill")?.style.setProperty("visibility", "hidden");
+  overlay.querySelector<HTMLElement>(".menu-bottom, .about-navigation")?.style.setProperty("visibility", "hidden");
   Object.assign(overlay.style, { position: "fixed", left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px`, margin: "0", zIndex: "90", pointerEvents: "none" });
   document.body.append(overlay);
   pendingTransition = { from, overlay };
@@ -44,8 +44,8 @@ export default function BottomNavigation({ active, className }: { active: "menu"
       transform: `translate(${transition.from.left - to.left}px, ${transition.from.top - to.top}px)`,
     });
     pill.getBoundingClientRect();
-    pill.style.transition = "transform 300ms cubic-bezier(.22, 1, .36, 1), width 300ms cubic-bezier(.22, 1, .36, 1), height 300ms cubic-bezier(.22, 1, .36, 1)";
-    transition.overlay.style.animation = "vohu-page-out 300ms ease-in-out both";
+    pill.style.transition = "transform 280ms ease, width 280ms ease, height 280ms ease";
+    transition.overlay.style.animation = "vohu-page-out 280ms ease both";
     window.requestAnimationFrame(() => {
       pill.style.transform = "translate(0, 0)";
       pill.style.width = `${to.width}px`;
@@ -60,7 +60,7 @@ export default function BottomNavigation({ active, className }: { active: "menu"
       pill.style.right = "";
       if (nav) nav.style.zIndex = "";
       if (navContainer) navContainer.style.zIndex = "";
-    }, 300);
+    }, 280);
   }, [active]);
 
   return (

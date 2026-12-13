@@ -9,6 +9,11 @@ const MINIMUM_STARTUP_DURATION_MS = 800;
 const CONNECTION_TIMEOUT_MS = 8000;
 
 export default function StartupScreen({ children }: { children: React.ReactNode }) {
+  if (process.env.NODE_ENV === "development") return children;
+  return <StartupCheck>{children}</StartupCheck>;
+}
+
+function StartupCheck({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
 
   useEffect(() => {

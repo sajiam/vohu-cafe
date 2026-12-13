@@ -1,0 +1,36 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+
+const formatter = new Intl.NumberFormat("fa-IR");
+
+export default function RollingNumber({ value }: { value: number }) {
+  const element = useRef<HTMLElement>(null);
+  const previous = useRef(value);
+  const currentText = formatter.format(value);
+
+  useLayoutEffect(() => {
+    const oldValue = previous.current;
+    previous.current = value;
+    if (oldValue === value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const oldDigits = Array.from(formatter.format(oldValue)).reverse();
+    const newDigits = Array.from(element.current?.children ?? []);
+    const animations = newDigits.flatMap((digit, index) => {
+      const position = newDigits.length - 1 - index;
+      if (oldDigits[position] === digit.textContent) return [];
+      return [digit.animate(
+        [
+          { transform: `translateY(${value > oldValue ? "100%" : "-100%"})`, opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 450, delay: position * 35, easing: "cubic-bezier(.34, 1.4, .64, 1)", fill: "backwards" },
+      )];
+    });
+    return () => animations.forEach(animation => animation.cancel());
+  }, [value]);
+
+  return <strong ref={element} className="favorites-rolling-number" aria-label={currentText}>
+    {Array.from(currentText).map((digit, index) => <span key={index} aria-hidden="true">{digit}</span>)}
+  </strong>;
+}

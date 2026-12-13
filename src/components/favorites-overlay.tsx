@@ -6,9 +6,9 @@ import { createPortal } from "react-dom";
 import type { Product } from "../lib/menu-products";
 import OverlaySheet from "./overlay-sheet";
 import ProductCardListPersian from "./product-card-list-persian";
+import RollingNumber from "./rolling-number";
 
 const GUIDE_SEEN_KEY = "vohu-favorites-guide-seen";
-const formatNumber = new Intl.NumberFormat("fa-IR");
 
 export default function FavoritesOverlay({ products, quantities, onQuantityChange, onOpen, onClose }: {
   products: Product[];
@@ -28,18 +28,12 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
   const [infoOpen, setInfoOpen] = useState(false);
   const totalCount = products.reduce((sum, product) => sum + (quantities[product.id] ?? 0), 0);
   const totalPrice = products.reduce((sum, product) => sum + product.price * (quantities[product.id] ?? 0), 0);
-  const [displayTotals, setDisplayTotals] = useState({ count: totalCount, price: totalPrice });
 
   useEffect(() => {
     if (!showFirstVisitGuide || infoOpen || autoGuideHandled.current) return;
     const timer = window.setTimeout(() => { autoGuideHandled.current = true; setInfoOpen(true); }, 600);
     return () => window.clearTimeout(timer);
   }, [showFirstVisitGuide, infoOpen]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDisplayTotals({ count: totalCount, price: totalPrice }), 300);
-    return () => window.clearTimeout(timer);
-  }, [totalCount, totalPrice]);
 
   useEffect(() => {
     if (!infoOpen) return;
@@ -84,8 +78,8 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
             ))}
           </div>
           <div className="favorites-summary" dir="rtl">
-            <div><span>تعداد آیتم‌ها:</span><p dir="rtl"><strong>{formatNumber.format(displayTotals.count)}</strong><small>عدد</small></p></div>
-            <div><span>مبلغ کل:</span><p dir="rtl"><strong>{formatNumber.format(displayTotals.price)}</strong><small>تومان</small></p></div>
+            <div><span>تعداد آیتم‌ها:</span><p dir="rtl"><RollingNumber value={totalCount} /><small>عدد</small></p></div>
+            <div><span>مبلغ کل:</span><p dir="rtl"><RollingNumber value={totalPrice} /><small>تومان</small></p></div>
           </div>
         </>}
         <div className="product-sheet-handle" data-sheet-drag aria-hidden="true" />
