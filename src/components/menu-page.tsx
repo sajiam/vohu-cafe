@@ -83,8 +83,10 @@ export default function HomePage() {
   const savedProducts = products.filter(product => (quantities[product.id] ?? 0) > 0);
   const categoryProducts = products.filter(product => product.category === category);
   return <main className="menu-screen">
-    <header className="menu-header"><h1>کافه وُهو</h1></header>
-    <nav className="menu-categories" aria-label="دسته‌بندی منو"><button type="button" onClick={() => setPanel("search")} className="menu-search" aria-label="جست‌وجو در منو"><span className="menu-search-icon" aria-hidden="true"><Image src="/figma/category-search.svg" alt="" width={19} height={19} unoptimized /></span></button>{categories.map((item, index) => <button key={item} ref={element => { categoryButtons.current[index] = element; }} type="button" onClick={() => setCategory(item)} aria-current={category === item ? "page" : undefined} className={`menu-category${category === item ? " is-active" : ""}`}><span className="menu-category-fill" aria-hidden="true" /><span className="menu-category-label">{item}</span></button>)}</nav>
+    <div className="menu-top">
+      <header className="menu-header"><h1>کافه وُهو</h1></header>
+      <nav className="menu-categories" aria-label="دسته‌بندی منو"><button type="button" onClick={() => setPanel("search")} className="menu-search" aria-label="جست‌وجو در منو"><span className="menu-search-icon" aria-hidden="true"><Image src="/figma/category-search.svg" alt="" width={19} height={19} unoptimized /></span></button>{categories.map((item, index) => <button key={item} ref={element => { categoryButtons.current[index] = element; }} type="button" onClick={() => setCategory(item)} aria-current={category === item ? "page" : undefined} className={`menu-category${category === item ? " is-active" : ""}`}><span className="menu-category-fill" aria-hidden="true" /><span className="menu-category-label">{item}</span></button>)}</nav>
+    </div>
     <BannerPersian onOpenProduct={id => { const product = products.find(item => item.id === id); if (product) openProduct(product); }} />
     <section className="menu-products-scroll" aria-label={`محصولات ${category}`} key={category}
       onPointerDown={event => {
