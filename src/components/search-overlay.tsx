@@ -56,12 +56,12 @@ export default function SearchOverlay({ products, quantities, onQuantityChange, 
       {close => <>
         <div className="search-drag-zone" data-sheet-drag aria-hidden="true" />
         <div className="search-toolbar" dir="ltr">
+          <button type="button" className="search-close" onClick={close} aria-label="بستن جست‌وجو"><Image src="/figma/search-close-fill.svg" alt="" width={24} height={24} unoptimized /></button>
           <div className="search-field" dir="rtl">
             {!query && <span className="search-field-icon" aria-hidden="true"><Image src="/figma/search-field.svg" alt="" width={17} height={17} unoptimized /></span>}
             <input ref={input} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter") rememberSearch(query); }} placeholder="جست‌وجو برای قهوه..." aria-label="نام محصول" />
             {query && <button type="button" className="search-clear" onPointerDown={event => event.preventDefault()} onClick={() => { setQuery(""); input.current?.focus({ preventScroll: true }); }} aria-label="پاک کردن متن جست‌وجو"><Image src="/figma/search-close-fill.svg" alt="" width={14} height={14} unoptimized /></button>}
           </div>
-          <button type="button" className="search-close" onClick={close} aria-label="بستن جست‌وجو"><Image src="/figma/search-close-fill.svg" alt="" width={24} height={24} unoptimized /></button>
         </div>
         {state === "default" && <div className="search-empty" data-sheet-drag><p>دنبال چی می‌گردی؟</p><p>نام غذا یا نوشیدنی دلخواهتان را جست‌وجو کنید.</p></div>}
         {state === "recent" && <div className="search-recent" data-sheet-drag>

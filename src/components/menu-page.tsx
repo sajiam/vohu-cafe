@@ -11,6 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { categories, products, type Product } from "../lib/menu-products";
 
 const fa = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
+const UNAVAILABLE_SAMPLE_KEY = "vohu-unavailable-sample-added-v2";
 
 export default function HomePage() {
   const [category, setCategory] = useState(categories[0]);
@@ -50,9 +51,13 @@ export default function HomePage() {
         const restored: Record<string, number> = {};
         for (const [rawId, rawCount] of entries) {
           const id = /^frappe-[1-5]$/.test(rawId) ? "frappe-0" : rawId;
-          if (!products.some(product => product.id === id && product.available)) continue;
+          if (!products.some(product => product.id === id)) continue;
           const count = Math.max(0, Math.floor(Number(rawCount)));
           if (Number.isFinite(count) && count > 0) restored[id] = count;
+        }
+        if (localStorage.getItem(UNAVAILABLE_SAMPLE_KEY) !== "1") {
+          restored.mocha = restored.mocha || 2;
+          localStorage.setItem(UNAVAILABLE_SAMPLE_KEY, "1");
         }
         setQuantities(restored);
       } catch {

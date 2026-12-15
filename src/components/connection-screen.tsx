@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { checkConnection } from "../lib/check-connection";
+import MenuSkeleton from "./menu-skeleton";
 
 export default function ConnectionScreen({ onConnected }: { onConnected?: () => void }) {
   const router = useRouter();
@@ -15,8 +16,11 @@ export default function ConnectionScreen({ onConnected }: { onConnected?: () => 
     pending.current = controller;
     setChecking(true);
     const timeout = window.setTimeout(() => controller.abort(), 8000);
+    const minimumDuration = new Promise<void>(resolve => window.setTimeout(resolve, 800));
+    let connected = false;
     try {
-      if (await checkConnection(controller.signal)) {
+      [connected] = await Promise.all([checkConnection(controller.signal).catch(() => false), minimumDuration]);
+      if (connected) {
         if (onConnected) onConnected();
         else router.replace("/");
       }
@@ -25,9 +29,11 @@ export default function ConnectionScreen({ onConnected }: { onConnected?: () => 
     } finally {
       window.clearTimeout(timeout);
       pending.current = null;
-      setChecking(false);
+      if (!connected) setChecking(false);
     }
   }
+
+  if (checking) return <MenuSkeleton />;
 
   return (
     <main className="loading-screen connection-error-screen" aria-label="کافه وُهو">

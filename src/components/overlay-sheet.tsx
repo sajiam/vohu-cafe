@@ -2,13 +2,14 @@
 
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
-export default function OverlaySheet({ position, label, className, onExit, onEnter, closeOnDownDragAnywhere = false, children }: {
+export default function OverlaySheet({ position, label, className, onExit, onEnter, closeOnDownDragAnywhere = false, dragHandleOnly = false, children }: {
   position: "top" | "bottom";
   label: string;
   className: string;
   onExit: () => void;
   onEnter?: () => void;
   closeOnDownDragAnywhere?: boolean;
+  dragHandleOnly?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const [closing, setClosing] = useState(false);
@@ -61,10 +62,12 @@ export default function OverlaySheet({ position, label, className, onExit, onEnt
           const nestedScroll = event.target instanceof Element
             ? event.target.closest<HTMLElement>("[data-sheet-scroll]")
             : null;
+          const dragHandle = event.target instanceof Element && event.target.closest("[data-sheet-drag]");
+          if (dragHandleOnly && !dragHandle && !nestedScroll) return;
           const scrollElement = nestedScroll ?? event.currentTarget;
           gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
             scrollElement, scrollTop: scrollElement.scrollTop,
-            maxScroll: Math.max(0, scrollElement.scrollHeight - scrollElement.clientHeight), mode: nestedScroll && !closeOnDownDragAnywhere ? "scroll" : null };
+            maxScroll: Math.max(0, scrollElement.scrollHeight - scrollElement.clientHeight), mode: nestedScroll && (dragHandleOnly || !closeOnDownDragAnywhere) ? "scroll" : null };
         }}
         onPointerMove={event => {
           const start = gesture.current;

@@ -26,8 +26,9 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
     catch { return true; }
   });
   const [infoOpen, setInfoOpen] = useState(false);
+  const [revealedProductId, setRevealedProductId] = useState<string | null>(null);
   const totalCount = products.reduce((sum, product) => sum + (quantities[product.id] ?? 0), 0);
-  const totalPrice = products.reduce((sum, product) => sum + product.price * (quantities[product.id] ?? 0), 0);
+  const totalPrice = products.reduce((sum, product) => sum + (product.available ? product.price * (quantities[product.id] ?? 0) : 0), 0);
 
   useEffect(() => {
     if (!showFirstVisitGuide || infoOpen || autoGuideHandled.current) return;
@@ -49,7 +50,7 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
 
   return (
     <>
-    <OverlaySheet position="bottom" className="favorites-sheet" label="محصولات موردعلاقه" closeOnDownDragAnywhere onExit={() => {
+    <OverlaySheet position="bottom" className="favorites-sheet" label="محصولات موردعلاقه" dragHandleOnly onExit={() => {
       if (nextProduct.current) onOpen(nextProduct.current);
       else onClose();
     }}>
@@ -62,6 +63,7 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
           <button ref={infoTrigger} type="button" className="product-sheet-icon" onClick={() => setInfoOpen(true)} aria-label="راهنمای انتخاب‌های من">
             <span className="product-info-glyph" aria-hidden="true">!</span>
           </button>
+          <div className="product-sheet-handle" aria-hidden="true" />
         </header>
         {products.length === 0 ? (
           <div className="favorites-empty">
@@ -72,17 +74,19 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
           <div className="favorites-list" data-sheet-scroll>
             {products.map(product => (
               <ProductCardListPersian key={product.id} product={product} quantity={quantities[product.id] ?? 0}
+                revealed={revealedProductId === product.id}
+                onRevealChange={isRevealed => setRevealedProductId(current => isRevealed ? product.id : current === product.id ? null : current)}
                 onOpen={() => { nextProduct.current = product; close(); }}
                 onQuantityChange={quantity => onQuantityChange(product.id, quantity)}
-                onDelete={() => onQuantityChange(product.id, 0)} />
+                onDelete={() => { setRevealedProductId(current => current === product.id ? null : current); onQuantityChange(product.id, 0); }} />
             ))}
           </div>
+          <div className="favorites-glass" aria-hidden="true" />
           <div className="favorites-summary" dir="rtl">
             <div><span>تعداد آیتم‌ها:</span><p dir="rtl"><RollingNumber value={totalCount} /><small>عدد</small></p></div>
             <div><span>مبلغ کل:</span><p dir="rtl"><RollingNumber value={totalPrice} /><small>تومان</small></p></div>
           </div>
         </>}
-        <div className="product-sheet-handle" data-sheet-drag aria-hidden="true" />
       </>}
     </OverlaySheet>
     {infoOpen && createPortal(

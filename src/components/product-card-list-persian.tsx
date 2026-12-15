@@ -7,16 +7,17 @@ import RollingNumber from "./rolling-number";
 
 const formatPrice = new Intl.NumberFormat("fa-IR");
 
-export default function ProductCardListPersian({ product, quantity, onOpen, onQuantityChange, onDelete }: {
+export default function ProductCardListPersian({ product, quantity, revealed, onRevealChange, onOpen, onQuantityChange, onDelete }: {
   product: Product;
   quantity: number;
+  revealed: boolean;
+  onRevealChange: (revealed: boolean) => void;
   onOpen: () => void;
   onQuantityChange: (quantity: number) => void;
   onDelete: () => void;
 }) {
-  const [revealed, setRevealed] = useState(false);
   const [dragX, setDragX] = useState<number | null>(null);
-  const gesture = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; moved: boolean; startOffset: number } | null>(null);
   const suppressClick = useRef(false);
   const row = useRef<HTMLDivElement>(null);
   const deleting = useRef(false);
@@ -41,13 +42,14 @@ export default function ProductCardListPersian({ product, quantity, onOpen, onQu
     onDelete();
   }
 
-  const revealOffset = dragX ?? (revealed ? 80 : 0);
+  const revealOffset = dragX ?? (revealed ? 64 : 0);
+  const stepperProgress = Math.min(1, revealOffset / 64);
 
   return (
-    <div ref={row} className="favorites-card-swipe"
+    <div ref={row} className={`favorites-card-swipe${revealOffset > 0 ? " is-revealed" : ""}`}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0 || deleting.current || event.target instanceof Element && event.target.closest("button")) return;
-        gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+        gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, startOffset: revealed ? 64 : 0 };
         suppressClick.current = false;
       }}
       onPointerMove={event => {
@@ -58,10 +60,11 @@ export default function ProductCardListPersian({ product, quantity, onOpen, onQu
         if (!start.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           start.moved = true;
           event.currentTarget.setPointerCapture(event.pointerId);
+          onRevealChange(true);
         }
         if (start.moved) {
           suppressClick.current = true;
-          setDragX(Math.max(0, Math.min(event.currentTarget.offsetWidth, (revealed ? 80 : 0) + dx)));
+          setDragX(Math.max(0, Math.min(event.currentTarget.offsetWidth, start.startOffset + dx)));
         }
       }}
       onPointerUp={event => {
@@ -70,28 +73,28 @@ export default function ProductCardListPersian({ product, quantity, onOpen, onQu
         gesture.current = null;
         const dx = event.clientX - start.x;
         if (start.moved) {
-          const offset = Math.max(0, Math.min(event.currentTarget.offsetWidth, (revealed ? 80 : 0) + dx));
+          const offset = Math.max(0, Math.min(event.currentTarget.offsetWidth, start.startOffset + dx));
           if (offset > event.currentTarget.offsetWidth * .55) void deleteItem();
-          else { setRevealed(offset > 40); setDragX(null); }
+          else { onRevealChange(offset > 40); setDragX(null); }
         }
         if (start.moved) window.setTimeout(() => { suppressClick.current = false; }, 0);
       }}
-      onPointerCancel={() => { gesture.current = null; setDragX(null); suppressClick.current = false; }}
+      onPointerCancel={() => { const start = gesture.current; if (start?.moved) onRevealChange(start.startOffset > 0); gesture.current = null; setDragX(null); suppressClick.current = false; }}
       onClickCapture={event => {
         if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; }
       }}>
       <button type="button" className="favorites-delete-action" onClick={() => void deleteItem()} aria-label={`حذف ${product.name}`} tabIndex={revealed ? 0 : -1} aria-hidden={!revealed}>
-        <Image src="/figma/trash.svg" alt="" width={20} height={20} unoptimized />
+        <Image src="/figma/favorites-delete-24.svg" alt="" width={17.85} height={18.45} unoptimized />
         <span>حذف</span>
       </button>
-    <article className={`favorites-card${dragX !== null ? " is-dragging" : ""}`} dir="ltr"
-      style={{ transform: `translateX(${revealOffset}px)`, "--favorites-stepper-opacity": Math.max(0, 1 - revealOffset / 40), "--favorites-stepper-shift": `${-revealOffset / 2}px` } as CSSProperties}>
+    <article className={`favorites-card${dragX !== null ? " is-dragging" : ""}${!product.available ? " is-unavailable" : ""}`} dir="ltr"
+      style={{ "--favorites-swipe-offset": `${revealOffset}px`, "--favorites-stepper-width": `${38 * (1 - stepperProgress)}px`, "--favorites-stepper-border": `${1 - stepperProgress}px`, "--favorites-stepper-opacity": 1 - stepperProgress } as CSSProperties}>
       <div className="favorites-card-content">
-        <div className="favorites-stepper" aria-label={`تعداد ${product.name}`} style={{ pointerEvents: revealOffset >= 40 ? "none" : "auto" }}>
-          <button type="button" onClick={() => onQuantityChange(quantity + 1)} aria-label={`زیاد کردن ${product.name}`}>+</button>
+        <div className="favorites-stepper" aria-label={`تعداد ${product.name}`} aria-hidden={revealOffset >= 40} style={{ pointerEvents: revealOffset >= 40 ? "none" : "auto" }}>
+          <button type="button" onClick={() => onQuantityChange(quantity + 1)} disabled={!product.available} tabIndex={revealOffset >= 40 ? -1 : undefined} aria-label={`زیاد کردن ${product.name}`}><Image src="/figma/stepper-plus.svg" alt="" width={18} height={18} unoptimized /></button>
           <RollingNumber value={quantity} />
-          <button type="button" onClick={() => quantity > 1 ? onQuantityChange(quantity - 1) : setRevealed(true)} aria-label={quantity > 1 ? `کم کردن ${product.name}` : `حذف ${product.name}`}>
-            <span key={quantity > 1 ? "minus" : "trash"} className="favorites-stepper-icon">{quantity > 1 ? "−" : <Image src="/figma/trash.svg" alt="" width={18} height={18} unoptimized />}</span>
+          <button type="button" onClick={() => quantity > 1 ? onQuantityChange(quantity - 1) : onRevealChange(true)} disabled={!product.available} tabIndex={revealOffset >= 40 ? -1 : undefined} aria-label={quantity > 1 ? `کم کردن ${product.name}` : `حذف ${product.name}`}>
+            <span key={quantity > 1 ? "minus" : "trash"} className="favorites-stepper-icon">{quantity > 1 ? <Image src="/figma/stepper-minus.svg" alt="" width={18} height={18} unoptimized /> : <Image src="/figma/favorites-delete-18.svg" alt="" width={13.5} height={13.95} unoptimized />}</span>
           </button>
         </div>
         <div className="favorites-card-details" dir="rtl">
