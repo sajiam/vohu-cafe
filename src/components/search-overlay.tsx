@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Product } from "../lib/menu-products";
 import ProductCard from "./product-card";
 import OverlaySheet from "./overlay-sheet";
+import useSmoothWheelScroll from "./use-smooth-wheel-scroll";
 
 const RECENT_SEARCHES_KEY = "vohu-recent-searches";
 const formatCount = new Intl.NumberFormat("fa-IR");
@@ -19,6 +20,7 @@ export default function SearchOverlay({ products, quantities, onQuantityChange, 
   const searchTerm = query.trim();
   const results = searchTerm ? products.filter(product => product.name.includes(searchTerm)) : [];
   const state = searchTerm ? (results.length ? "results" : "no-matches") : recent.length ? "recent" : "default";
+  const { scrollRef: resultsList, cancel: cancelWheelScroll } = useSmoothWheelScroll(state === "results");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -70,7 +72,7 @@ export default function SearchOverlay({ products, quantities, onQuantityChange, 
         </div>}
         {state === "results" && <>
           <div className="search-results-heading" data-sheet-drag><p>نتایج جست‌وجو برای «{searchTerm}»</p><span>{formatCount.format(results.length)} محصول</span></div>
-          <div className="search-results menu-products" data-sheet-scroll>
+          <div ref={resultsList} className="search-results menu-products" data-sheet-scroll data-sheet-momentum onPointerDown={cancelWheelScroll}>
             {results.map(product => (
               <ProductCard key={product.id} product={product} quantity={quantities[product.id] ?? 0} onQuantityChange={quantity => onQuantityChange(product.id, quantity)}
                 onOpen={() => { rememberSearch(searchTerm); nextProduct.current = product.id; close(); }} />

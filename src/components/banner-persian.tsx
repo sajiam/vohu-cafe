@@ -29,6 +29,7 @@ export default function BannerPersian({ onOpenProduct }: { onOpenProduct: (id: s
   const [active, setActive] = useState(0);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [animating, setAnimating] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [opening, setOpening] = useState(false);
   const busy = useRef(false);
@@ -62,6 +63,7 @@ export default function BannerPersian({ onOpenProduct }: { onOpenProduct: (id: s
   async function change(next: number, throwDirection: number, dragOffset = 0) {
     if (busy.current || next === active) return;
     busy.current = true;
+    setAnimating(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = reduced ? 1 : 600;
     const outgoing = slides.current[active];
@@ -88,7 +90,7 @@ export default function BannerPersian({ onOpenProduct }: { onOpenProduct: (id: s
     setOffset(0);
     setDragging(false);
     await Promise.allSettled([out?.finished, outFade?.finished, entrance?.finished, entranceFade?.finished]);
-    requestAnimationFrame(() => { out?.cancel(); outFade?.cancel(); entrance?.cancel(); entranceFade?.cancel(); if (outgoing) outgoing.style.zIndex = ""; if (incoming) incoming.style.zIndex = ""; busy.current = false; });
+    requestAnimationFrame(() => { out?.cancel(); outFade?.cancel(); entrance?.cancel(); entranceFade?.cancel(); if (outgoing) outgoing.style.zIndex = ""; if (incoming) incoming.style.zIndex = ""; busy.current = false; setAnimating(false); });
   }
 
   const changeRef = useRef(change);
@@ -110,7 +112,7 @@ export default function BannerPersian({ onOpenProduct }: { onOpenProduct: (id: s
   const preview = dragging && offset !== 0 ? neighbor(offset > 0 ? -1 : 1) : null;
 
   return (
-    <section className={`banner-carousel banner-row${opening ? " is-opening" : ""}`} aria-label="پیشنهادهای کافه" aria-roledescription="اسلایدر" dir="ltr"
+    <section className={`banner-carousel banner-row${opening ? " is-opening" : ""}${dragging || animating ? " is-floating" : ""}`} aria-label="پیشنهادهای کافه" aria-roledescription="اسلایدر" dir="ltr"
       onKeyDown={event => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();

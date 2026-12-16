@@ -2,21 +2,21 @@
 
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 
-export default function OverlaySheet({ position, label, className, onExit, onEnter, closeOnDownDragAnywhere = false, dragHandleOnly = false, children }: {
+export default function OverlaySheet({ position, label, className, onExit, onEnter, closeOnDownDragAnywhere = false, children }: {
   position: "top" | "bottom";
   label: string;
   className: string;
   onExit: () => void;
   onEnter?: () => void;
   closeOnDownDragAnywhere?: boolean;
-  dragHandleOnly?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const [closing, setClosing] = useState(false);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
   const sheet = useRef<HTMLElement>(null);
-  const gesture = useRef<{ id: number; x: number; y: number; scrollElement: HTMLElement; scrollTop: number; maxScroll: number; mode: "scroll" | "sheet" | null } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; lastY: number; lastTime: number; velocity: number; scrollElement: HTMLElement; scrollTop: number; maxScroll: number; mode: "scroll" | "sheet" | null } | null>(null);
+  const momentum = useRef<number | null>(null);
   const direction = position === "top" ? -1 : 1;
   const close = () => setClosing(true);
 
@@ -26,6 +26,7 @@ export default function OverlaySheet({ position, label, className, onExit, onEnt
     document.body.style.overflow = "hidden";
     sheet.current?.focus({ preventScroll: true });
     return () => {
+      if (momentum.current !== null) cancelAnimationFrame(momentum.current);
       document.body.style.overflow = overflow;
       previous?.focus({ preventScroll: true });
     };
@@ -59,15 +60,16 @@ export default function OverlaySheet({ position, label, className, onExit, onEnt
         }}
         onPointerDown={event => {
           if (!event.isPrimary || event.button !== 0 || closing) return;
+          if (momentum.current !== null) cancelAnimationFrame(momentum.current);
+          momentum.current = null;
           const nestedScroll = event.target instanceof Element
             ? event.target.closest<HTMLElement>("[data-sheet-scroll]")
             : null;
-          const dragHandle = event.target instanceof Element && event.target.closest("[data-sheet-drag]");
-          if (dragHandleOnly && !dragHandle && !nestedScroll) return;
           const scrollElement = nestedScroll ?? event.currentTarget;
           gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
+            lastY: event.clientY, lastTime: performance.now(), velocity: 0,
             scrollElement, scrollTop: scrollElement.scrollTop,
-            maxScroll: Math.max(0, scrollElement.scrollHeight - scrollElement.clientHeight), mode: nestedScroll && (dragHandleOnly || !closeOnDownDragAnywhere) ? "scroll" : null };
+            maxScroll: Math.max(0, scrollElement.scrollHeight - scrollElement.clientHeight), mode: nestedScroll && !closeOnDownDragAnywhere ? "scroll" : null };
         }}
         onPointerMove={event => {
           const start = gesture.current;
@@ -79,10 +81,15 @@ export default function OverlaySheet({ position, label, className, onExit, onEnt
           if (!start.mode) {
             const towardsClose = moveY * direction > 0;
             const canScroll = direction === 1 ? start.scrollTop > 0 : start.scrollTop < start.maxScroll;
-            start.mode = towardsClose && (closeOnDownDragAnywhere || !canScroll) ? "sheet" : "scroll";
+            start.mode = towardsClose && !canScroll ? "sheet" : "scroll";
           }
           if (start.mode === "scroll") {
             start.scrollElement.scrollTop = Math.max(0, Math.min(start.maxScroll, start.scrollTop - moveY));
+            const now = performance.now();
+            const elapsed = now - start.lastTime;
+            if (elapsed > 0) start.velocity = start.velocity * 0.35 - (event.clientY - start.lastY) / elapsed * 0.65;
+            start.lastY = event.clientY;
+            start.lastTime = now;
             return;
           }
           setDragging(true);
@@ -93,7 +100,24 @@ export default function OverlaySheet({ position, label, className, onExit, onEnt
           if (!start || start.id !== event.pointerId) return;
           gesture.current = null;
           const moveY = event.clientY - start.y;
-          if (start.mode === "scroll") start.scrollElement.scrollTop = Math.max(0, Math.min(start.maxScroll, start.scrollTop - moveY));
+          if (start.mode === "scroll") {
+            start.scrollElement.scrollTop = Math.max(0, Math.min(start.maxScroll, start.scrollTop - moveY));
+            if (start.scrollElement.hasAttribute("data-sheet-momentum") &&
+              performance.now() - start.lastTime < 100 && Math.abs(start.velocity) > 0.05) {
+              let velocity = start.velocity;
+              let previousTime = performance.now();
+              const advance = (time: number) => {
+                const elapsed = Math.min(time - previousTime, 32);
+                previousTime = time;
+                velocity *= Math.exp(-elapsed / 240);
+                const before = start.scrollElement.scrollTop;
+                start.scrollElement.scrollTop = Math.max(0, Math.min(start.maxScroll, before + velocity * elapsed));
+                if (Math.abs(velocity) > 0.02 && start.scrollElement.scrollTop !== before) momentum.current = requestAnimationFrame(advance);
+                else momentum.current = null;
+              };
+              momentum.current = requestAnimationFrame(advance);
+            }
+          }
           const distance = start.mode === "sheet" ? Math.max(0, moveY * direction) : 0;
           if (distance > 50) {
             setDrag(distance * direction);

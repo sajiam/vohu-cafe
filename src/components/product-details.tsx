@@ -66,9 +66,11 @@ export default function ProductDetails({ product, quantity, onQuantityChange, on
             if (event.key === "Escape") { event.stopPropagation(); closeInfo(); }
             if (event.key === "Tab") { event.preventDefault(); popupButton.current?.focus(); }
           }}>
-          <span className="product-info-heart" aria-hidden="true">♥</span>
+          <button ref={popupButton} type="button" className="product-info-close" onClick={closeInfo} aria-label="بستن راهنما">
+            <Image src="/figma/guide-close.svg" alt="" width={18} height={18} unoptimized />
+          </button>
+          <span className="product-info-heart" aria-hidden="true"><span /></span>
           <p>اینجا میتونی جزئیات محصول رو بخونی و محصول رو تو موردعلاقه‌هات ذخیره کنی.</p>
-          <button ref={popupButton} type="button" onClick={closeInfo}>برگرد به صفحه محصول</button>
         </section>
       </div>, document.body,
     )}

@@ -71,7 +71,7 @@ export default function BottomNavigation({ active, className }: { active: "menu"
       </Link>
       <Link href="/menu" aria-current={active === "menu" ? "page" : undefined} onClick={active === "menu" ? undefined : prepareTransition}>
         {active === "menu" && <span className="bottom-navigation-pill" aria-hidden="true" />}
-        <span className="bottom-navigation-label">{active === "menu" ? "منو کافه" : "منوی کافه"}</span>
+        <span className="bottom-navigation-label">{active === "about" ? "منوی کافه" : "منو کافه"}</span>
       </Link>
     </nav>
   );

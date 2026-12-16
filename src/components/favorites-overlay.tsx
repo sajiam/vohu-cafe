@@ -7,6 +7,7 @@ import type { Product } from "../lib/menu-products";
 import OverlaySheet from "./overlay-sheet";
 import ProductCardListPersian from "./product-card-list-persian";
 import RollingNumber from "./rolling-number";
+import useSmoothWheelScroll from "./use-smooth-wheel-scroll";
 
 const GUIDE_SEEN_KEY = "vohu-favorites-guide-seen";
 
@@ -20,6 +21,7 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
   const nextProduct = useRef<Product | null>(null);
   const infoTrigger = useRef<HTMLButtonElement>(null);
   const popupButton = useRef<HTMLButtonElement>(null);
+  const { scrollRef: list, cancel: cancelWheelScroll } = useSmoothWheelScroll(products.length > 0);
   const autoGuideHandled = useRef(false);
   const [showFirstVisitGuide] = useState(() => {
     try { return typeof window !== "undefined" && localStorage.getItem(GUIDE_SEEN_KEY) !== "1"; }
@@ -50,7 +52,7 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
 
   return (
     <>
-    <OverlaySheet position="bottom" className="favorites-sheet" label="محصولات موردعلاقه" dragHandleOnly onExit={() => {
+    <OverlaySheet position="bottom" className="favorites-sheet" label="محصولات موردعلاقه" closeOnDownDragAnywhere onExit={() => {
       if (nextProduct.current) onOpen(nextProduct.current);
       else onClose();
     }}>
@@ -71,7 +73,7 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
             <div><h3>هنوز محصولی رو ذخیره نکردی!</h3><p>برای اضافه کردن هر آیتم، روی علامت + بزن.</p></div>
           </div>
         ) : <>
-          <div className="favorites-list" data-sheet-scroll>
+          <div ref={list} className="favorites-list" data-sheet-scroll data-sheet-momentum onPointerDown={cancelWheelScroll}>
             {products.map(product => (
               <ProductCardListPersian key={product.id} product={product} quantity={quantities[product.id] ?? 0}
                 revealed={revealedProductId === product.id}
@@ -96,9 +98,11 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
             if (event.key === "Escape") { event.stopPropagation(); closeInfo(); }
             if (event.key === "Tab") { event.preventDefault(); popupButton.current?.focus(); }
           }}>
-          <span className="product-info-heart" aria-hidden="true">♥</span>
+          <button ref={popupButton} type="button" className="product-info-close" onClick={closeInfo} aria-label="بستن راهنما">
+            <Image src="/figma/guide-close.svg" alt="" width={18} height={18} unoptimized />
+          </button>
+          <span className="product-info-heart" aria-hidden="true"><span /></span>
           <p>محصولات مورد علاقه‌ات میاد اینجا، میتونی همشو یه جا ببینی، مقایسه کنی و بعد نشونش بدی.</p>
-          <button ref={popupButton} type="button" onClick={closeInfo}>برگرد به صفحه مورد علاقه‌ها</button>
         </section>
       </div>, document.body,
     )}

@@ -47,6 +47,7 @@ export default function ProductCardListPersian({ product, quantity, revealed, on
 
   return (
     <div ref={row} className={`favorites-card-swipe${revealOffset > 0 ? " is-revealed" : ""}`}
+      style={{ "--favorites-swipe-offset": `${revealOffset}px` } as CSSProperties}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0 || deleting.current || event.target instanceof Element && event.target.closest("button")) return;
         gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, startOffset: revealed ? 64 : 0 };
@@ -88,7 +89,7 @@ export default function ProductCardListPersian({ product, quantity, revealed, on
         <span>حذف</span>
       </button>
     <article className={`favorites-card${dragX !== null ? " is-dragging" : ""}${!product.available ? " is-unavailable" : ""}`} dir="ltr"
-      style={{ "--favorites-swipe-offset": `${revealOffset}px`, "--favorites-stepper-width": `${38 * (1 - stepperProgress)}px`, "--favorites-stepper-border": `${1 - stepperProgress}px`, "--favorites-stepper-opacity": 1 - stepperProgress } as CSSProperties}>
+      style={{ "--favorites-stepper-width": `${38 * (1 - stepperProgress)}px`, "--favorites-stepper-border": `${1 - stepperProgress}px`, "--favorites-stepper-opacity": 1 - stepperProgress } as CSSProperties}>
       <div className="favorites-card-content">
         <div className="favorites-stepper" aria-label={`تعداد ${product.name}`} aria-hidden={revealOffset >= 40} style={{ pointerEvents: revealOffset >= 40 ? "none" : "auto" }}>
           <button type="button" onClick={() => onQuantityChange(quantity + 1)} disabled={!product.available} tabIndex={revealOffset >= 40 ? -1 : undefined} aria-label={`زیاد کردن ${product.name}`}><Image src="/figma/stepper-plus.svg" alt="" width={18} height={18} unoptimized /></button>
