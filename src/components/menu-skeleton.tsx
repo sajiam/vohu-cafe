@@ -1,4 +1,5 @@
 const priceWidths = [62, 55, 65, 60, 58, 66];
+const titleWidths = [96, 96, 96, 96, 78, 88];
 
 export default function MenuSkeleton() {
   return (
@@ -13,12 +14,11 @@ export default function MenuSkeleton() {
         {priceWidths.map((width, index) => (
           <div className="menu-skeleton-card" key={index}>
             <div className="menu-skeleton-photo" />
-            <div className="menu-skeleton-title"><span /></div>
+            <div className="menu-skeleton-title"><span className={index > 3 ? "is-short" : undefined} style={{ width: titleWidths[index] }} /></div>
             <div className="menu-skeleton-card-bottom"><span className="menu-skeleton-action" /><span className="menu-skeleton-price" style={{ width }} /></div>
           </div>
         ))}
       </div>
-      <div className="menu-skeleton-navigation" aria-hidden="true"><span /><span /></div>
     </main>
   );
 }

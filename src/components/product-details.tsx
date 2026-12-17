@@ -20,7 +20,13 @@ export default function ProductDetails({ product, quantity, onQuantityChange, on
   const popupButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (infoOpen) popupButton.current?.focus();
+    if (!infoOpen) return;
+    popupButton.current?.focus();
+    const timer = window.setTimeout(() => {
+      setInfoOpen(false);
+      infoTrigger.current?.focus();
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, [infoOpen]);
 
   function closeInfo() {
@@ -34,11 +40,11 @@ export default function ProductDetails({ product, quantity, onQuantityChange, on
       {close => <>
         <header className="product-sheet-header" dir="ltr" data-sheet-drag>
           <button type="button" className="product-sheet-icon" onClick={close} aria-label="بستن">
-            <Image src="/figma/search-close.svg" alt="" width={24} height={24} unoptimized />
+            <Image src="/figma/search-close-fill.svg" alt="" width={24} height={24} unoptimized />
           </button>
           <h2 dir="rtl">{product.category}</h2>
           <button ref={infoTrigger} type="button" className="product-sheet-icon" onClick={() => setInfoOpen(true)} aria-label="راهنمای صفحه محصول">
-            <span className="product-info-glyph" aria-hidden="true">!</span>
+            <Image src="/figma/detail-info.svg" alt="" width={24} height={24} unoptimized />
           </button>
         </header>
         <div className="product-sheet-body">
@@ -51,8 +57,10 @@ export default function ProductDetails({ product, quantity, onQuantityChange, on
           </div>
           <div className="product-sheet-description" dir="rtl">
             <h4>توضیحات</h4>
-            <p>{product.description}</p>
-            {product.ingredients && <p>{product.ingredients}</p>}
+            <div className="product-sheet-description-copy">
+              <p>{product.description}</p>
+              {product.ingredients && <p>{product.ingredients}</p>}
+            </div>
           </div>
           <SaveItemButtonPersian quantity={quantity} available={product.available} onChange={onQuantityChange} />
         </div>

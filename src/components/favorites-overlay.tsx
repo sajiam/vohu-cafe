@@ -43,6 +43,11 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
     autoGuideHandled.current = true;
     try { localStorage.setItem(GUIDE_SEEN_KEY, "1"); } catch {}
     popupButton.current?.focus();
+    const timer = window.setTimeout(() => {
+      setInfoOpen(false);
+      infoTrigger.current?.focus();
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, [infoOpen]);
 
   function closeInfo() {
@@ -83,7 +88,9 @@ export default function FavoritesOverlay({ products, quantities, onQuantityChang
                 onDelete={() => { setRevealedProductId(current => current === product.id ? null : current); onQuantityChange(product.id, 0); }} />
             ))}
           </div>
-          <div className="favorites-glass" aria-hidden="true" />
+          <div className="favorites-glass" aria-hidden="true">
+            <span /><span /><span /><span />
+          </div>
           <div className="favorites-summary" dir="rtl">
             <div><span>تعداد آیتم‌ها:</span><p dir="rtl"><RollingNumber value={totalCount} /><small>عدد</small></p></div>
             <div><span>مبلغ کل:</span><p dir="rtl"><RollingNumber value={totalPrice} /><small>تومان</small></p></div>
