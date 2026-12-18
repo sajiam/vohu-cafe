@@ -1,0 +1,194 @@
+.menu-card {
+  height: 211px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--color-vohu-muted);
+  border-radius: var(--radius-card);
+  background: var(--color-vohu-surface);
+  overflow: hidden;
+}
+.menu-card.is-opening {
+  transform: scale(0.96);
+  transition: transform var(--duration-press) ease-out;
+}
+.menu-product-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  height: 117px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: white;
+}
+.menu-product-photo img {
+  width: 157px;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.menu-card-title {
+  width: 100%;
+  height: 28px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.menu-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 40px;
+}
+.menu-stepper {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid #dadadc;
+  border-radius: 100px;
+  background: var(--color-vohu-muted);
+  transition: width 550ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.menu-stepper.is-selected {
+  width: 86px;
+}
+.menu-stepper button {
+  position: absolute;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.menu-stepper button img {
+  transition: transform 200ms ease;
+}
+.menu-stepper button:active:not(:disabled) img {
+  transform: scale(0.75);
+}
+.menu-stepper button:focus-visible {
+  outline: 2px solid #4a8cff;
+  outline-offset: -4px;
+}
+.menu-stepper-plus {
+  right: -1px;
+  width: 40px;
+}
+.menu-stepper.is-selected .menu-stepper-plus {
+  width: 36px;
+}
+.menu-stepper-plus:disabled img {
+  opacity: 0.4;
+}
+.menu-stepper-minus {
+  left: -1px;
+  width: 36px;
+  opacity: 0;
+  visibility: hidden;
+  transform: rotate(-180deg) scale(0.4);
+  pointer-events: none;
+  transition:
+    transform 200ms ease,
+    opacity 250ms ease,
+    visibility 250ms ease;
+}
+.menu-stepper.is-selected .menu-stepper-minus {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+.menu-stepper-count {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 38px;
+  margin-left: -14px;
+  overflow: hidden;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 38px;
+  opacity: 0;
+  pointer-events: none;
+}
+.menu-stepper-count.is-visible {
+  opacity: 1;
+}
+.menu-stepper-count b {
+  position: absolute;
+  inset: 0;
+  font-weight: inherit;
+}
+.menu-stepper-count .is-leaving-up {
+  animation: menu-count-leave-up var(--duration-count) var(--ease-count) both;
+}
+.menu-stepper-count .is-entering-up {
+  animation: menu-count-enter-up var(--duration-count) var(--ease-count) both;
+}
+.menu-stepper-count .is-leaving-down {
+  animation: menu-count-leave-down var(--duration-count) var(--ease-count) both;
+}
+.menu-stepper-count .is-entering-down {
+  animation: menu-count-enter-down var(--duration-count) var(--ease-count) both;
+}
+@keyframes menu-count-leave-up {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+@keyframes menu-count-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes menu-count-leave-down {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes menu-count-enter-down {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+.menu-card-price {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.menu-card-price span {
+  font-size: 12px;
+  font-weight: 500;
+}
+.menu-card-price strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.product-stock-label {
+  color: var(--color-vohu-error);
+  font-size: 16px;
+  font-weight: 600;
+}

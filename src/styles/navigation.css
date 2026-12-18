@@ -1,0 +1,186 @@
+.about-navigation {
+  position: absolute;
+  right: 20px;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+}
+.about-navigation,
+.menu-navigation {
+  --glass-glint: rgb(255 255 255 / 28%);
+  isolation: isolate;
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  width: min(270px, calc(100vw - 120px));
+  height: 64px;
+  padding: 4px;
+  border-radius: 100px;
+  background: rgb(142 142 142 / 20%);
+  box-shadow: var(--shadow-navigation);
+  -webkit-backdrop-filter: blur(17px);
+  backdrop-filter: blur(17px);
+}
+.about-navigation .bottom-navigation-pill {
+  background: var(--color-vohu-white);
+}
+.about-navigation::before,
+.menu-navigation::before,
+.menu-favorites::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, var(--glass-glint), transparent 48%, rgb(255 255 255 / 8%));
+  pointer-events: none;
+}
+.about-navigation a,
+.menu-navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease;
+}
+.about-navigation a:active,
+.menu-navigation a:active {
+  transform: scale(0.94);
+}
+.about-navigation a:first-child,
+.menu-navigation a:first-child {
+  flex: 1;
+  padding-inline: 12px;
+}
+.about-navigation a:last-child,
+.menu-navigation a:last-child {
+  padding-inline: 18px;
+}
+
+.menu-bottom {
+  position: fixed;
+  z-index: var(--layer-navigation);
+  left: 50%;
+  bottom: var(--menu-bottom-space);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  width: min(calc(100% - 40px), 440px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.menu-bottom > * {
+  pointer-events: auto;
+}
+.menu-favorites {
+  --glass-glint: rgb(255 255 255 / 28%);
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  background: rgb(142 142 142 / 20%);
+  box-shadow: var(--shadow-navigation);
+  -webkit-backdrop-filter: blur(17px);
+  backdrop-filter: blur(17px);
+  transition: transform 120ms ease;
+}
+.menu-favorites:active {
+  transform: scale(0.94);
+}
+.menu-favorites-bookmark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.menu-favorites-bookmark.is-celebrating {
+  animation: menu-bookmark-pulse 320ms var(--ease-toggle) both;
+}
+.menu-badge.is-celebrating {
+  animation: menu-badge-pop 320ms var(--ease-toggle) both;
+}
+@keyframes menu-bookmark-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+}
+@keyframes menu-badge-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  65% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.menu-badge {
+  position: absolute;
+  z-index: 2;
+  top: 11px;
+  left: 35px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 2px;
+  border-radius: 100px;
+  background: #fe5050 url("/figma/saved-badge-16.svg") center / 16px 16px no-repeat;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.menu-navigation {
+  position: relative;
+  width: min(270px, calc(100vw - 120px));
+  height: 64px;
+}
+.menu-navigation a,
+.about-navigation a {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+.menu-navigation a {
+  color: var(--color-vohu-black);
+}
+.about-navigation a {
+  color: var(--color-vohu-white);
+}
+.menu-navigation a[aria-current="page"],
+.about-navigation a[aria-current="page"] {
+  color: var(--color-vohu-black);
+}
+.bottom-navigation-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 100px;
+  background: rgb(255 255 255 / 90%);
+}
+.menu-navigation .bottom-navigation-pill {
+  background: var(--color-vohu-surface);
+}
+.bottom-navigation-label {
+  position: relative;
+  z-index: 1;
+}

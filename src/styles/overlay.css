@@ -1,0 +1,78 @@
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  display: flex;
+  justify-content: center;
+  animation: sheet-dissolve-in 300ms ease both;
+}
+.overlay-backdrop-top {
+  align-items: flex-start;
+  --sheet-away: -105%;
+}
+.overlay-backdrop-bottom {
+  align-items: flex-end;
+  --sheet-away: 105%;
+}
+.overlay-backdrop.is-closing {
+  animation: sheet-dissolve-out var(--duration-sheet-out) ease both;
+}
+.overlay-sheet {
+  position: relative;
+  width: min(100%, 480px);
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  outline: none;
+  transform: translateY(var(--sheet-drag, 0px));
+  transition: transform 220ms ease;
+  animation: sheet-move-in var(--duration-sheet-in) var(--ease-sheet-in) backwards;
+}
+.overlay-sheet.is-closing {
+  animation: sheet-move-out var(--duration-sheet-out) cubic-bezier(0.55, 0, 1, 0.45) both;
+  pointer-events: none;
+}
+.overlay-sheet[data-dragging="true"] {
+  transition: none;
+  user-select: none;
+}
+@keyframes sheet-move-in {
+  from {
+    transform: translateY(var(--sheet-away));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes sheet-move-out {
+  from {
+    transform: translateY(var(--sheet-drag, 0px));
+  }
+  to {
+    transform: translateY(var(--sheet-away));
+  }
+}
+@keyframes sheet-dissolve-in {
+  from {
+    background: transparent;
+  }
+  to {
+    background: rgb(0 0 0 / 40%);
+  }
+}
+@keyframes sheet-dissolve-out {
+  from {
+    background: rgb(0 0 0 / 40%);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.product-sheet,
+.favorites-sheet {
+  min-height: min(634px, 85dvh);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-vohu-white);
+}

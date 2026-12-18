@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import StartupScreen from "../components/startup-screen";
+import StartupScreen from "@/components/startup/startup-screen";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,6 +24,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl">
+      <head>
+        <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Almarai-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Almarai-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body><StartupScreen>{children}</StartupScreen></body>
     </html>
   );

@@ -1,0 +1,38 @@
+@theme static inline {
+  --color-vohu-black: #000000;
+  --color-vohu-white: #ffffff;
+  --color-vohu-surface: #fafafa;
+  --color-vohu-muted: #eeeff3;
+  --color-vohu-border: #c5c5c5;
+  --color-vohu-text-muted: #9d9d9d;
+  --color-vohu-orange: #fe7450;
+  --color-vohu-error: #fe5050;
+  --color-vohu-success: #10c872;
+  --font-sans: "Vazirmatn", Tahoma, Arial, sans-serif;
+  --font-brand: "Almarai", "Vazirmatn", Tahoma, Arial, sans-serif;
+}
+
+:root {
+  --page-inset: 16px;
+  --radius-card: 20px;
+  --radius-banner: 32px;
+  --radius-sheet: 32px;
+  --font-banner: "Pinar", var(--font-sans);
+  --shadow-navigation: inset 0 1px 1px rgb(255 255 255 / 45%), inset 0 -1px 1px rgb(255 255 255 / 20%);
+  --layer-navigation: 20;
+  --layer-banner-moving: 21;
+  --layer-header: 30;
+  --layer-banner-at-top: 31;
+  --layer-sheet: 40;
+  --layer-page-transition: 90;
+  --layer-dialog: 100;
+  --layer-moving-navigation: 110;
+  --duration-navigation: 280ms;
+  --duration-press: 140ms;
+  --duration-count: 350ms;
+  --duration-sheet-in: 360ms;
+  --duration-sheet-out: 280ms;
+  --ease-sheet-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-count: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --ease-toggle: cubic-bezier(0.2, 1.4, 0.4, 1);
+}

@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light;
+  background: var(--color-vohu-white);
+  color: var(--color-vohu-black);
+  font-family: var(--font-sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scrollbar-gutter: stable;
+  background: var(--color-vohu-white);
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--color-vohu-white);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+@media (min-width: 480px) {
+  html {
+    background: #f3f3f3;
+  }
+  body {
+    width: min(100%, 480px);
+    margin-inline: auto;
+    box-shadow: 0 0 40px rgb(0 0 0 / 8%);
+  }
+}

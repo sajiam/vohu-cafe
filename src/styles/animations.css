@@ -1,0 +1,81 @@
+@media (prefers-reduced-motion: reduce) {
+  .menu-card.is-opening {
+    transform: none;
+    transition: none;
+  }
+  .menu-stepper,
+  .menu-stepper-minus,
+  .menu-stepper button img {
+    transition: none;
+  }
+  .menu-stepper-count b {
+    animation: none;
+  }
+  .menu-stepper button:active:not(:disabled) img {
+    transform: none;
+  }
+  .menu-favorites-bookmark.is-celebrating,
+  .menu-badge.is-celebrating {
+    animation: none;
+  }
+  .menu-favorites {
+    transition: none;
+  }
+  .menu-favorites:active {
+    transform: none;
+  }
+}
+@keyframes vohu-page-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes vohu-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes about-brand-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+.about-brand {
+  animation: about-brand-in var(--duration-navigation) ease both;
+}
+.menu-top,
+.banner-carousel,
+.menu-products-scroll {
+  animation: vohu-page-in var(--duration-navigation) ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-navigation a,
+  .menu-navigation a {
+    transition: none;
+  }
+  .about-navigation a:active,
+  .menu-navigation a:active {
+    transform: none;
+  }
+  .about-brand,
+  .menu-top,
+  .banner-carousel,
+  .menu-products-scroll {
+    animation: none;
+  }
+}

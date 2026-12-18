@@ -1,0 +1,51 @@
+.about-screen {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-vohu-black);
+  color: var(--color-vohu-white);
+}
+.about-background {
+  object-fit: cover;
+  object-position: center;
+}
+.about-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(0 0 0 / 85%), rgb(0 0 0 / 85%)),
+    linear-gradient(rgb(255 255 255 / 25%), rgb(255 255 255 / 25%));
+}
+.about-brand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: calc(100% - 32px);
+  height: 92px;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-brand);
+  text-align: center;
+}
+.about-brand h1 {
+  margin: 0;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 64px;
+  white-space: nowrap;
+}
+.about-brand p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.about-navigation a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}

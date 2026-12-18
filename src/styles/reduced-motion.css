@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: reduce) {
+  .overlay-sheet,
+  .overlay-sheet.is-closing,
+  .overlay-backdrop,
+  .overlay-backdrop.is-closing,
+  .product-sheet-photo img {
+    animation-duration: 1ms;
+  }
+  .overlay-sheet,
+  .banner-row-track,
+  .product-sheet-action,
+  .product-sheet-action-add,
+  .product-sheet-action-controls {
+    transition: none;
+  }
+  .product-sheet-action-count {
+    animation: none;
+  }
+}

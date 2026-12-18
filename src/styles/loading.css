@@ -1,0 +1,245 @@
+.loading-screen {
+  min-height: max(560px, 100svh);
+  padding-top: max(184px, calc(50svh - 96px));
+  background: var(--color-vohu-white);
+  text-align: center;
+}
+.loading-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% - 48px);
+  height: 85px;
+  margin-inline: auto;
+  font-family: var(--font-brand);
+}
+.loading-brand h1 {
+  margin: 0;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: normal;
+  white-space: nowrap;
+}
+.loading-brand p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 23px;
+}
+.loading-status {
+  width: 280px;
+  height: 58px;
+  margin: 55px auto 0;
+}
+.loading-track {
+  position: relative;
+  width: 160px;
+  height: 4px;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-vohu-muted);
+  direction: ltr;
+}
+.loading-segment {
+  position: absolute;
+  left: 0;
+  width: 58px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-vohu-orange);
+  animation: brew-loading 1s linear infinite;
+}
+.loading-status p {
+  margin: 20px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+/* At the Figma viewport (390 × 844), the brand starts at y=326
+   and the track at y=466. Keep this group centered on other screens. */
+.startup-loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 55px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: 6px 0;
+}
+.startup-loading-screen .loading-brand {
+  flex-shrink: 0;
+}
+.startup-loading-screen .loading-brand h1 {
+  line-height: 56px;
+}
+.startup-loading-screen .loading-status {
+  flex-shrink: 0;
+  width: min(280px, calc(100% - 48px));
+  margin: 0;
+}
+@keyframes brew-loading {
+  from {
+    transform: translateX(-58px);
+  }
+  to {
+    transform: translateX(160px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-segment {
+    left: 48px;
+    animation: none;
+  }
+}
+
+.connection-error-screen {
+  padding-top: max(144px, calc(50svh - 136px));
+}
+.connection-error-content {
+  width: min(310px, calc(100% - 32px));
+  height: 172px;
+  margin: 61px auto 0;
+  text-align: center;
+}
+.connection-error-content h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.connection-error-content p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.connection-error-content button {
+  display: block;
+  width: 238px;
+  max-width: 100%;
+  height: 48px;
+  padding: 13px 0 9px 1px;
+  margin: 24px auto 0;
+  border: 0;
+  border-radius: 100px;
+  background: var(--color-vohu-orange);
+  color: var(--color-vohu-white);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.connection-error-content button:disabled {
+  cursor: wait;
+}
+.connection-error-content button:focus-visible {
+  outline: 2px solid black;
+  outline-offset: 4px;
+}
+
+.menu-skeleton {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  padding-top: 12px;
+  background: var(--color-vohu-white);
+}
+.menu-skeleton-header {
+  display: flex;
+  justify-content: flex-start;
+  height: 38px;
+  padding-inline: 16px;
+  direction: rtl;
+}
+.menu-skeleton-brand {
+  display: block;
+  width: 120px;
+  height: 32px;
+  border-radius: 100px;
+  background: var(--color-vohu-muted);
+}
+.menu-skeleton-categories {
+  display: flex;
+  gap: 6px;
+  height: 48px;
+  margin-top: 12px;
+  padding-inline: 16px;
+  overflow: hidden;
+  direction: rtl;
+}
+.menu-skeleton-categories span {
+  display: block;
+  flex-shrink: 0;
+  height: 48px;
+  border-radius: 100px;
+  background: var(--color-vohu-muted);
+}
+.menu-skeleton-banner {
+  height: 100px;
+  margin: 12px 16px 0;
+  border-radius: 32px;
+  background: var(--color-vohu-muted);
+}
+.menu-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  height: 610px;
+  margin: 12px 16px 0;
+  overflow: hidden;
+  direction: ltr;
+}
+.menu-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 211px;
+  min-width: 0;
+  padding: 9px;
+  overflow: hidden;
+  border: 1px solid var(--color-vohu-muted);
+  border-radius: 20px;
+  background: var(--color-vohu-surface);
+}
+.menu-skeleton-photo {
+  flex-shrink: 0;
+  height: 117px;
+  border-radius: 12px;
+  background: var(--color-vohu-muted);
+}
+.menu-skeleton-title {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 28px;
+  direction: rtl;
+}
+.menu-skeleton-title span {
+  width: 96px;
+  height: 18px;
+  border-radius: 100px;
+  background: var(--color-vohu-muted);
+}
+.menu-skeleton-title span.is-short {
+  height: 12px;
+}
+.menu-skeleton-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  direction: ltr;
+}
+.menu-skeleton-action {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-vohu-muted);
+}
+.menu-skeleton-price {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-vohu-muted);
+}
