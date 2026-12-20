@@ -74,5 +74,5 @@
 .favorites-sheet {
   min-height: min(634px, 85dvh);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  background: var(--color-vohu-white);
+  background: var(--canvas);
 }

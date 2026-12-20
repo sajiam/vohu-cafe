@@ -18,13 +18,36 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FFFFFF",
 };
+
+// Resolve the palette before the splash screen paints, including on offline visits.
+const themeScript = `
+  (() => {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    const color = document.createElement('meta');
+    color.name = 'theme-color';
+    document.head.append(color);
+    function sync() {
+      let saved;
+      try { saved = localStorage.getItem('vohu-theme'); } catch {}
+      const theme = saved === 'light' || saved === 'dark' ? saved : system.matches ? 'dark' : 'light';
+      root.dataset.theme = theme;
+      color.content = theme === 'dark' ? '#111214' : '#ffffff';
+    }
+    sync();
+    system.addEventListener('change', sync);
+    window.addEventListener('storage', event => {
+      if (event.key === 'vohu-theme' || event.key === null) sync();
+    });
+  })();
+`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
+        <script id="vohu-theme" dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preload" href="/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/Almarai-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/Almarai-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

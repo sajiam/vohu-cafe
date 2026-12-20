@@ -14,7 +14,7 @@
   height: 64px;
   padding: 4px;
   border-radius: 100px;
-  background: rgb(142 142 142 / 20%);
+  background: var(--navigation);
   box-shadow: var(--shadow-navigation);
   -webkit-backdrop-filter: blur(17px);
   backdrop-filter: blur(17px);
@@ -87,7 +87,7 @@
   display: grid;
   place-items: center;
   border-radius: 100%;
-  background: rgb(142 142 142 / 20%);
+  background: var(--navigation);
   box-shadow: var(--shadow-navigation);
   -webkit-backdrop-filter: blur(17px);
   backdrop-filter: blur(17px);
@@ -161,12 +161,11 @@
   isolation: isolate;
 }
 .menu-navigation a {
-  color: var(--color-vohu-black);
+  color: var(--primary);
 }
 .about-navigation a {
   color: var(--color-vohu-white);
 }
-.menu-navigation a[aria-current="page"],
 .about-navigation a[aria-current="page"] {
   color: var(--color-vohu-black);
 }
@@ -178,7 +177,7 @@
   background: rgb(255 255 255 / 90%);
 }
 .menu-navigation .bottom-navigation-pill {
-  background: var(--color-vohu-surface);
+  background: var(--control);
 }
 .bottom-navigation-label {
   position: relative;

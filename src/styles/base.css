@@ -1,7 +1,6 @@
 :root {
-  color-scheme: light;
-  background: var(--color-vohu-white);
-  color: var(--color-vohu-black);
+  background: var(--canvas);
+  color: var(--primary);
   font-family: var(--font-sans);
 }
 
@@ -11,14 +10,14 @@
 
 html {
   min-width: 320px;
-  scrollbar-gutter: stable;
-  background: var(--color-vohu-white);
+  scrollbar-width: none;
+  background: var(--canvas);
 }
 
 body {
   min-height: 100dvh;
   margin: 0;
-  background: var(--color-vohu-white);
+  background: var(--canvas);
 }
 
 button,
@@ -32,11 +31,22 @@ button {
 
 @media (min-width: 480px) {
   html {
-    background: #f3f3f3;
+    scrollbar-width: auto;
+    scrollbar-gutter: stable;
+    background: var(--outer-background);
   }
   body {
     width: min(100%, 480px);
     margin-inline: auto;
     box-shadow: 0 0 40px rgb(0 0 0 / 8%);
   }
+}
+
+/* Only monochrome glyphs change with the palette. */
+[data-theme="dark"] :is(
+  .menu-search-icon, .menu-favorites-bookmark, .menu-stepper,
+  .product-sheet-icon, .product-sheet-action-controls, .product-info-close,
+  .search-toolbar, .search-recent-list, .favorites-stepper, .favorites-empty-icon
+) img {
+  filter: brightness(0) invert(1);
 }

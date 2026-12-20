@@ -4,21 +4,24 @@
   position: relative;
   min-height: max(600px, 100dvh);
   overflow-x: clip;
-  background: var(--color-vohu-white);
+  background: var(--canvas);
 }
 .menu-products-scroll {
   margin: 12px var(--page-inset) 0;
   touch-action: pan-y;
 }
 .menu-products {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  padding-bottom: calc(var(--menu-bottom-space) + var(--menu-bottom-height) + 14px);
+  padding-bottom: calc(var(--menu-bottom-space) + var(--menu-bottom-height) + 16px);
+}
+.menu-products > .menu-card {
+  flex: 0 0 calc(50% - 4px);
 }
 .menu-empty {
-  grid-column: 1 / -1;
   padding-block: 48px;
   text-align: center;
-  color: var(--color-vohu-text-muted);
+  color: var(--disabled);
 }

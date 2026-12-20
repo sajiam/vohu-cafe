@@ -27,9 +27,9 @@
   flex: 0 0 50px;
   height: 50px;
   place-items: center;
-  border: 1px solid #dadadc;
+  border: 1px solid var(--control-border);
   border-radius: 100px;
-  background: var(--color-vohu-surface);
+  background: var(--control);
 }
 .product-info-glyph {
   display: grid;
@@ -60,7 +60,7 @@
   min-height: 120px;
   overflow: hidden;
   border-radius: 12px;
-  background: white;
+  background: var(--canvas);
 }
 .product-sheet-photo img {
   width: 100%;
@@ -122,7 +122,7 @@
   line-height: 24px;
 }
 .product-sheet-description p {
-  color: #666;
+  color: var(--secondary);
   font-size: 14px;
   line-height: 22px;
 }
@@ -141,15 +141,15 @@
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 100px;
-  background: var(--color-vohu-black);
+  background: var(--primary);
   transition:
     background-color 300ms ease-out,
     border-color 300ms ease-out;
 }
 .product-sheet-action.is-added,
 .product-sheet-action.is-unavailable {
-  border-color: #dadadc;
-  background: var(--color-vohu-muted);
+  border-color: var(--control-border);
+  background: var(--counter);
 }
 .product-sheet-action-add {
   position: absolute;
@@ -160,7 +160,7 @@
   padding: 8px;
   border: 0;
   background: transparent;
-  color: var(--color-vohu-white);
+  color: var(--canvas);
   font-size: 18px;
   font-weight: 600;
   line-height: 26px;
@@ -174,7 +174,7 @@
   pointer-events: none;
 }
 .product-sheet-action.is-unavailable .product-sheet-action-add {
-  color: #666;
+  color: var(--secondary);
   cursor: default;
 }
 .product-sheet-action-controls {
@@ -228,7 +228,7 @@
   height: 4px;
   transform: translateX(-50%);
   border-radius: 2px;
-  background: #dadadc;
+  background: var(--control-border);
 }
 .product-info-backdrop {
   position: fixed;
@@ -244,7 +244,7 @@
   width: 290px;
   height: 118px;
   border-radius: 24px;
-  background: rgb(255 255 255 / 90%);
+  background: color-mix(in srgb, var(--control) 90%, transparent);
   -webkit-backdrop-filter: blur(17px) saturate(160%);
   backdrop-filter: blur(17px) saturate(160%);
   box-shadow:
@@ -264,7 +264,7 @@
   background: transparent;
 }
 .product-info-close:focus-visible {
-  outline: 2px solid var(--color-vohu-black);
+  outline: 2px solid var(--primary);
   outline-offset: -5px;
   border-radius: 24px;
 }
@@ -291,7 +291,7 @@
   right: 26px;
   left: 26px;
   margin: 0;
-  color: var(--color-vohu-black);
+  color: var(--primary);
   text-align: center;
   font-size: 14px;
   font-weight: 600;

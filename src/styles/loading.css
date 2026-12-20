@@ -1,7 +1,7 @@
 .loading-screen {
   min-height: max(560px, 100svh);
   padding-top: max(184px, calc(50svh - 96px));
-  background: var(--color-vohu-white);
+  background: var(--canvas);
   text-align: center;
 }
 .loading-brand {
@@ -39,7 +39,7 @@
   margin-inline: auto;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
   direction: ltr;
 }
 .loading-segment {
@@ -143,22 +143,31 @@
   position: relative;
   height: 100dvh;
   overflow: hidden;
-  padding-top: 12px;
-  background: var(--color-vohu-white);
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  background: var(--canvas);
 }
 .menu-skeleton-header {
   display: flex;
-  justify-content: flex-start;
-  height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
   padding-inline: 16px;
   direction: rtl;
+}
+.menu-skeleton-header::after {
+  content: "";
+  width: 40px;
+  height: 40px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--counter);
 }
 .menu-skeleton-brand {
   display: block;
   width: 120px;
   height: 32px;
   border-radius: 100px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }
 .menu-skeleton-categories {
   display: flex;
@@ -174,13 +183,13 @@
   flex-shrink: 0;
   height: 48px;
   border-radius: 100px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }
 .menu-skeleton-banner {
   height: 100px;
   margin: 12px 16px 0;
   border-radius: 32px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }
 .menu-skeleton-grid {
   display: grid;
@@ -195,19 +204,19 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  height: 211px;
+  height: var(--card-height);
   min-width: 0;
-  padding: 9px;
+  padding: 8px 8px 6px;
   overflow: hidden;
-  border: 1px solid var(--color-vohu-muted);
+  border: 1px solid var(--card-border);
   border-radius: 20px;
-  background: var(--color-vohu-surface);
+  background: var(--card);
 }
 .menu-skeleton-photo {
   flex-shrink: 0;
   height: 117px;
   border-radius: 12px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }
 .menu-skeleton-title {
   display: flex;
@@ -220,7 +229,7 @@
   width: 96px;
   height: 18px;
   border-radius: 100px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }
 .menu-skeleton-title span.is-short {
   height: 12px;
@@ -236,10 +245,10 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }
 .menu-skeleton-price {
   height: 10px;
   border-radius: 5px;
-  background: var(--color-vohu-muted);
+  background: var(--counter);
 }

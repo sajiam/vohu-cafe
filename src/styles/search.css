@@ -1,8 +1,8 @@
 .search-sheet {
   min-height: 224px;
   border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
-  background: var(--color-vohu-white);
-  box-shadow: inset 0 0 0 4px var(--color-vohu-white);
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 4px var(--canvas);
   padding: 34px 16px 16px;
 }
 .search-sheet-recent {
@@ -39,9 +39,9 @@
   flex: 1;
   min-width: 0;
   height: 50px;
-  border: 1px solid #dadadc;
+  border: 1px solid var(--control-border);
   border-radius: 100px;
-  background: var(--color-vohu-surface);
+  background: var(--control);
   padding: 12px 24px;
 }
 .search-field-icon {
@@ -54,7 +54,7 @@
 .search-field input {
   width: 100%;
   min-width: 0;
-  color: var(--color-vohu-black);
+  color: var(--primary);
   font-size: 16px;
   font-weight: 600;
   line-height: 22px;
@@ -62,7 +62,7 @@
   outline: none;
 }
 .search-field input::placeholder {
-  color: #666;
+  color: var(--secondary);
   font-weight: 400;
 }
 .search-clear {
@@ -74,7 +74,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #dadadc;
+  background: var(--control-border);
 }
 .search-close {
   display: grid;
@@ -82,9 +82,9 @@
   flex-shrink: 0;
   width: 50px;
   height: 50px;
-  border: 1px solid #dadadc;
+  border: 1px solid var(--control-border);
   border-radius: 100px;
-  background: var(--color-vohu-surface);
+  background: var(--control);
 }
 .search-empty {
   text-align: center;
@@ -99,7 +99,7 @@
 .search-empty p + p {
   margin-top: 16px;
   font-weight: 400;
-  color: #666;
+  color: var(--secondary);
 }
 .search-results-heading {
   display: flex;
@@ -116,7 +116,7 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
-  color: #666;
+  color: var(--secondary);
 }
 .search-results {
   flex: 0 1 auto;
@@ -136,7 +136,7 @@
   width: 36px;
   height: 4px;
   border-radius: 2px;
-  background: #dadadc;
+  background: var(--control-border);
   touch-action: none;
   cursor: grab;
 }
@@ -153,7 +153,7 @@
 }
 .search-recent-heading button {
   padding: 0;
-  color: #666;
+  color: var(--secondary);
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
@@ -170,10 +170,10 @@
   gap: 8px;
   height: 44px;
   padding: 10px 16px;
-  border: 1px solid #dadadc;
+  border: 1px solid var(--control-border);
   border-radius: 100px;
-  background: var(--color-vohu-surface);
-  color: #666;
+  background: var(--control);
+  color: var(--secondary);
   font-size: 14px;
   line-height: 22px;
   white-space: nowrap;
