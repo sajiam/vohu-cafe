@@ -58,12 +58,12 @@
     background: transparent;
   }
   to {
-    background: rgb(0 0 0 / 40%);
+    background: var(--backdrop-color);
   }
 }
 @keyframes sheet-dissolve-out {
   from {
-    background: rgb(0 0 0 / 40%);
+    background: var(--backdrop-color);
   }
   to {
     background: transparent;

@@ -237,7 +237,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgb(0 0 0 / 80%);
+  background: var(--backdrop-color);
 }
 .product-info-popup {
   position: relative;
