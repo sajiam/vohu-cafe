@@ -152,13 +152,13 @@
   justify-content: space-between;
   height: 40px;
   padding-inline: 16px;
-  direction: rtl;
+  direction: inherit;
 }
 .menu-skeleton-header::after {
   content: "";
   width: 40px;
   height: 40px;
-  margin-left: 8px;
+  margin-inline-end: 8px;
   border-radius: 50%;
   background: var(--counter);
 }
@@ -176,7 +176,7 @@
   margin-top: 12px;
   padding-inline: 16px;
   overflow: hidden;
-  direction: rtl;
+  direction: inherit;
 }
 .menu-skeleton-categories span {
   display: block;
@@ -223,7 +223,7 @@
   align-items: center;
   justify-content: flex-start;
   height: 28px;
-  direction: rtl;
+  direction: inherit;
 }
 .menu-skeleton-title span {
   width: 96px;
@@ -252,3 +252,6 @@
   border-radius: 5px;
   background: var(--counter);
 }
+/* Match the stored language even before the initial React hydration. */
+html:lang(en) .startup-loading-screen [lang="fa"],
+html:lang(fa) .startup-loading-screen [lang="en"] { display: none; }

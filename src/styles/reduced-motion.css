@@ -17,3 +17,16 @@
     animation: none;
   }
 }
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="off"] .snowfall { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .about-settings .settings-icon, .settings-sheet button, .settings-switch::after { transition: none; }
+}

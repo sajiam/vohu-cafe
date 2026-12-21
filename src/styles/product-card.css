@@ -38,7 +38,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: right;
+  text-align: start;
   font-size: 18px;
   font-weight: 600;
   line-height: 26px;
@@ -179,7 +179,7 @@
   min-width: 0;
   white-space: nowrap;
 }
-.menu-card-price span {
+.menu-card-price > span {
   font-size: 12px;
   font-weight: 500;
 }
@@ -192,3 +192,41 @@
   font-size: 16px;
   font-weight: 600;
 }
+
+/* The image occupies the leading half. The other half contains three rows. */
+[data-view="list"] .menu-products > .menu-card {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr 36px;
+  height: auto;
+  min-height: 135px;
+  padding: 8px;
+  gap: 4px 8px;
+}
+[data-view="list"] .menu-product-photo {
+  grid-row: 1 / 4;
+  align-self: center;
+  background: var(--control);
+}
+[data-view="list"] .menu-card-title {
+  height: auto;
+  min-height: 26px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 22px;
+}
+[data-view="list"] .menu-card-bottom { display: contents; }
+[data-view="list"] .menu-card-bottom > p {
+  grid-area: 2 / 2;
+  align-self: center;
+  justify-self: start;
+}
+[data-view="list"] .menu-stepper {
+  grid-area: 3 / 2;
+  width: 100%;
+  height: 36px;
+}
+[data-view="list"] .menu-stepper button { width: 38%; height: 36px; }
+[data-view="list"] .menu-stepper:not(.is-selected) .menu-stepper-plus { width: 100%; }
+[data-view="list"] .menu-stepper-count { height: 34px; line-height: 34px; }

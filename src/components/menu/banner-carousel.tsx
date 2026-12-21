@@ -1,10 +1,13 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishName } from "@/lib/search";
 import Image from "next/image";
 import { positions, useBannerCarousel } from "@/hooks/use-banner-carousel";
 import { banners } from "@/lib/banners";
 
 export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: string) => void }) {
+  const en = useEnglishMenu();
   const {
     active,
     offset,
@@ -21,8 +24,8 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
   return (
     <section
       className={`banner-carousel banner-row${opening ? " is-opening" : ""}${dragging || animating ? " is-floating" : ""}`}
-      aria-label="پیشنهادهای کافه"
-      aria-roledescription="اسلایدر"
+      aria-label={en ? "Café highlights" : "پیشنهادهای کافه"}
+      aria-roledescription={en ? "carousel" : "اسلایدر"}
       dir="ltr"
       {...handlers}
     >
@@ -45,7 +48,7 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
               style={transformFor(index)}
               tabIndex={active === index ? 0 : -1}
               aria-hidden={active !== index}
-              aria-label={`جزئیات ${banner.name}`}
+              aria-label={en ? `Details for ${englishName(banner.id)}` : `جزئیات ${banner.name}`}
               onClick={() => openBanner(banner.id)}
             >
               <Image
@@ -58,17 +61,17 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
                 draggable={false}
                 unoptimized
               />
-              <span>{banner.name}</span>
+              <span>{en ? englishName(banner.id) : banner.name}</span>
             </button>
           );
         })}
       </div>
-      <div className="banner-carousel-dots" aria-label="انتخاب بنر">
+      <div className="banner-carousel-dots" aria-label={en ? "Choose a slide" : "انتخاب بنر"}>
         {positions.map((index) => (
           <button
             key={index}
             type="button"
-            aria-label={`نمایش بنر ${banners[index].name}`}
+            aria-label={en ? `Show ${englishName(banners[index].id)}` : `نمایش بنر ${banners[index].name}`}
             aria-pressed={active === index}
             onClick={() =>
               void change(index, -Math.sign(positions.indexOf(index) - positions.indexOf(active)))

@@ -86,7 +86,7 @@
 }
 .product-sheet-title h3:only-child {
   margin-left: auto;
-  text-align: right;
+  text-align: start;
 }
 .product-sheet-title p {
   display: flex;
@@ -110,7 +110,7 @@
   gap: 4px;
   height: 90px;
   margin-top: 19px;
-  text-align: right;
+  text-align: start;
 }
 .product-sheet-description h4,
 .product-sheet-description-copy {

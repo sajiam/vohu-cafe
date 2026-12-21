@@ -164,7 +164,7 @@
   justify-content: space-between;
   min-width: 0;
   height: 77px;
-  text-align: right;
+  text-align: start;
 }
 .favorites-card-title {
   max-width: 100%;

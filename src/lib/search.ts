@@ -1,6 +1,6 @@
 import { products } from "./menu-products";
 
-// Search-only names. Product cards always use the original Persian name.
+// The first alias is also the English menu label.
 const names: Record<string, string[]> = {
   americano: ["americano", "أمريكانو"],
   latte: ["latte", "لاتيه"],
@@ -125,4 +125,14 @@ export function recentSearches(entries: unknown[]) {
     if (unique.size === 5) break;
   }
   return [...unique.values()];
+}
+
+export function englishName(id: string) {
+  const name = names[id]?.[0] ?? id;
+  return name.replace(/\b[a-z]/g, letter => letter.toUpperCase());
+}
+
+export function englishCategory(category: string) {
+  const name = categories[category]?.[0] ?? category;
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }

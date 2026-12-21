@@ -1,10 +1,12 @@
 "use client";
 
+import { ListViewContext, useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishName } from "@/lib/search";
 import { formatCardPrice } from "@/lib/format-price";
 import { motion, prefersReducedMotion } from "@/lib/motion";
 import ProductStepper from "@/components/product/product-stepper";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/menu-products";
 
 export default function ProductCard({
@@ -18,6 +20,10 @@ export default function ProductCard({
   onOpen: () => void;
   onQuantityChange: (quantity: number) => void;
 }) {
+  const en = useEnglishMenu();
+  const list = useContext(ListViewContext);
+  const compact = !list && quantity > 0;
+  const name = en ? englishName(product.id) : product.name;
   const [opening, setOpening] = useState(false);
   const openingTimer = useRef<number | null>(null);
   useEffect(
@@ -41,28 +47,28 @@ export default function ProductCard({
   }
 
   return (
-    <article className={`menu-card${opening ? " is-opening" : ""}`} dir="rtl">
+    <article className={`menu-card${opening ? " is-opening" : ""}`} dir={en ? "ltr" : "rtl"}>
       <button
         type="button"
         onClick={openDetails}
         className="menu-product-photo"
-        aria-label={`جزئیات ${product.name}`}
+        aria-label={en ? `Details for ${name}` : `جزئیات ${name}`}
       >
-        <Image src={product.image} alt={product.name} width={157} height={117} />
+        <Image src={product.image} alt={name} width={157} height={117} />
       </button>
       <button type="button" onClick={openDetails} className="menu-card-title">
-        {product.name}
+        {name}
       </button>
       <div className="menu-card-bottom" dir="ltr">
         <ProductStepper product={product} quantity={quantity} onQuantityChange={onQuantityChange} />
         {product.available ? (
           <p className="menu-card-price" dir="ltr">
-            <span>تومان</span>
-            <strong>{formatCardPrice(product.price, quantity)}</strong>
+            <span>{en ? "Toman" : "تومان"}</span>
+            <strong>{formatCardPrice(product.price, list ? 0 : quantity, en)}{en && compact ? "k" : ""}</strong>
           </p>
         ) : (
-          <p className="product-stock-label" dir="rtl">
-            ناموجود
+          <p className="product-stock-label" dir={en ? "ltr" : "rtl"}>
+            {en ? "Unavailable" : "ناموجود"}
           </p>
         )}
       </div>

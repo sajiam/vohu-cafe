@@ -1,6 +1,6 @@
 // Read at interaction time so changes to the OS setting apply immediately.
 export function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 export const motion = {
   openProduct: 140,

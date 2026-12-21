@@ -1,5 +1,7 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishName } from "@/lib/search";
 import { formatPrice } from "@/lib/format-price";
 import { prefersReducedMotion } from "@/lib/motion";
 import Image from "next/image";
@@ -24,6 +26,8 @@ export default function FavoriteItem({
   onQuantityChange: (quantity: number) => void;
   onDelete: () => void;
 }) {
+  const en = useEnglishMenu();
+  const name = en ? englishName(product.id) : product.name;
   const [dragX, setDragX] = useState<number | null>(null);
   const gesture = useRef<{
     id: number;
@@ -46,7 +50,7 @@ export default function FavoriteItem({
         await element.animate(
           [
             { transform: "none", opacity: 1 },
-            { transform: "translateX(100%)", opacity: 0 },
+            { transform: en ? "translateX(-100%)" : "translateX(100%)", opacity: 0 },
           ],
           { duration: 300, easing: "ease-in", fill: "forwards" },
         ).finished;
@@ -90,7 +94,7 @@ export default function FavoriteItem({
       onPointerMove={(event) => {
         const start = gesture.current;
         if (!start || start.id !== event.pointerId) return;
-        const dx = event.clientX - start.x;
+        const dx = (event.clientX - start.x) * (en ? -1 : 1);
         const dy = event.clientY - start.y;
         if (!start.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           start.moved = true;
@@ -106,7 +110,7 @@ export default function FavoriteItem({
         const start = gesture.current;
         if (!start || start.id !== event.pointerId) return;
         gesture.current = null;
-        const dx = event.clientX - start.x;
+        const dx = (event.clientX - start.x) * (en ? -1 : 1);
         if (start.moved) {
           const offset = Math.max(0, Math.min(event.currentTarget.offsetWidth, start.startOffset + dx));
           if (offset > event.currentTarget.offsetWidth * 0.55) void deleteItem();
@@ -139,12 +143,12 @@ export default function FavoriteItem({
         type="button"
         className="favorites-delete-action"
         onClick={() => void deleteItem()}
-        aria-label={`حذف ${product.name}`}
+        aria-label={en ? `Remove ${name}` : `حذف ${name}`}
         tabIndex={revealed ? 0 : -1}
         aria-hidden={!revealed}
       >
         <Image src="/figma/favorites-delete-24.svg" alt="" width={17.85} height={18.45} unoptimized />
-        <span>حذف</span>
+        <span>{en ? "Remove" : "حذف"}</span>
       </button>
       <article
         className={`favorites-card${dragX !== null ? " is-dragging" : ""}${!product.available ? " is-unavailable" : ""}`}
@@ -160,7 +164,7 @@ export default function FavoriteItem({
         <div className="favorites-card-content">
           <div
             className="favorites-stepper"
-            aria-label={`تعداد ${product.name}`}
+            aria-label={en ? `Quantity of ${name}` : `تعداد ${name}`}
             aria-hidden={revealOffset >= 40}
             style={{ pointerEvents: revealOffset >= 40 ? "none" : "auto" }}
           >
@@ -169,7 +173,7 @@ export default function FavoriteItem({
               onClick={() => onQuantityChange(quantity + 1)}
               disabled={!product.available}
               tabIndex={revealOffset >= 40 ? -1 : undefined}
-              aria-label={`زیاد کردن ${product.name}`}
+              aria-label={en ? `Increase ${name}` : `زیاد کردن ${name}`}
             >
               <Image src="/figma/stepper-plus.svg" alt="" width={18} height={18} unoptimized />
             </button>
@@ -179,7 +183,7 @@ export default function FavoriteItem({
               onClick={() => (quantity > 1 ? onQuantityChange(quantity - 1) : onRevealChange(true))}
               disabled={!product.available}
               tabIndex={revealOffset >= 40 ? -1 : undefined}
-              aria-label={quantity > 1 ? `کم کردن ${product.name}` : `حذف ${product.name}`}
+              aria-label={quantity > 1 ? en ? `Decrease ${name}` : `کم کردن ${name}` : en ? `Remove ${name}` : `حذف ${name}`}
             >
               <span key={quantity > 1 ? "minus" : "trash"} className="favorites-stepper-icon">
                 {quantity > 1 ? (
@@ -196,17 +200,17 @@ export default function FavoriteItem({
               </span>
             </button>
           </div>
-          <div className="favorites-card-details" dir="rtl">
+          <div className="favorites-card-details" dir={en ? "ltr" : "rtl"}>
             <button type="button" className="favorites-card-title" onClick={onOpen}>
-              {product.name}
+              {name}
             </button>
             {product.available ? (
               <p className="favorites-card-price" dir="ltr">
-                <span>تومان</span>
-                <strong>{formatPrice(product.price)}</strong>
+                <span>{en ? "Toman" : "تومان"}</span>
+                <strong>{formatPrice(product.price, en)}</strong>
               </p>
             ) : (
-              <p className="product-stock-label">ناموجود</p>
+              <p className="product-stock-label">{en ? "Unavailable" : "ناموجود"}</p>
             )}
           </div>
         </div>
@@ -214,7 +218,7 @@ export default function FavoriteItem({
           type="button"
           className="favorites-card-photo"
           onClick={onOpen}
-          aria-label={`جزئیات ${product.name}`}
+          aria-label={en ? `Details for ${name}` : `جزئیات ${name}`}
         >
           <Image src={product.image} alt="" width={109} height={77} draggable={false} />
         </button>

@@ -1,0 +1,40 @@
+.snowfall {
+  position: fixed;
+  inset: 0;
+  max-width: 480px;
+  margin-inline: auto;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: calc(var(--layer-sheet) - 1);
+  color: #8ca4bc;
+}
+
+[data-theme="dark"] .snowfall {
+  color: white;
+}
+
+.snowfall span {
+  position: absolute;
+  top: -24px;
+  aspect-ratio: 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='arm' d='M0-11V11 M-3-8L0-5L3-8 M-3 8L0 5L3 8'/%3E%3Cuse href='%23arm' transform='rotate(60)'/%3E%3Cuse href='%23arm' transform='rotate(120)'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: currentColor;
+  animation: snow-fall linear infinite, snow-drift ease-in-out infinite alternate;
+}
+
+.snowfall span:nth-child(even) {
+  animation-direction: normal, alternate-reverse;
+}
+
+@keyframes snow-fall {
+  to { translate: 0 calc(100dvh + 48px); }
+}
+
+@keyframes snow-drift {
+  from { transform: translateX(-18px) rotate(-35deg); }
+  to { transform: translateX(18px) rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+}

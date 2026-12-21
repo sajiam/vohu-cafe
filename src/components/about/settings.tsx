@@ -1,0 +1,111 @@
+"use client";
+
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { useState, useSyncExternalStore } from "react";
+import OverlaySheet from "@/components/shared/overlay-sheet";
+
+type InstallPrompt = Event & { prompt: () => Promise<{ outcome: string }> };
+
+function subscribe(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, { attributes: true });
+  return () => observer.disconnect();
+}
+
+function Icon({ name }: { name: string }) {
+  return <span aria-hidden="true" className="settings-icon" style={{ maskImage: `url(/figma/settings-${name}.svg)` }} />;
+}
+
+const choices = (en: boolean) => en ? ([
+  ["Appearance", "theme", "light", "dark", "Light", "Dark", "sun", "moon"],
+  ["Language", "language", "fa", "en", "Persian", "English", "FA", "EN"],
+  ["Menu layout", "view", "list", "grid", "List", "Grid", "list", "grid"],
+] as const) : [
+  ["حالت نمایش", "theme", "light", "dark", "روشن", "تاریک", "sun", "moon"],
+  ["زبان منو", "language", "fa", "en", "فارسی", "انگلیسی", "FA", "EN"],
+  ["نحوه نمایش آیتم‌ها", "view", "list", "grid", "فهرستی", "شبکه‌ای", "list", "grid"],
+] as const;
+
+function save(key: string, value: string) {
+  document.documentElement.dataset[key] = value;
+  try {
+    localStorage.setItem("vohu-" + key, value);
+  } catch {
+    // Keep this session usable without browser storage.
+  }
+}
+
+function SettingsPanel({ close }: { close: () => void }) {
+  const en = useEnglishMenu();
+  const [notice, setNotice] = useState<"installed" | "help">();
+  const root = document.documentElement;
+  const theme = useSyncExternalStore(subscribe, () => root.dataset.theme);
+  const language = useSyncExternalStore(subscribe, () => root.dataset.language ?? "fa");
+  const view = useSyncExternalStore(subscribe, () => root.dataset.view ?? "grid");
+  const motion = useSyncExternalStore(subscribe, () => root.dataset.motion ?? "on");
+  const values = { theme, language, view };
+  async function install() {
+    if (matchMedia("(display-mode: standalone)").matches) {
+      setNotice("installed");
+      return;
+    }
+    const host = window as Window & { vohuInstall?: InstallPrompt };
+    const prompt = host.vohuInstall;
+    if (prompt) {
+      delete host.vohuInstall;
+      try {
+        await prompt.prompt();
+        return;
+      } catch {
+        // Fall back to the browser's own install menu.
+      }
+    }
+    setNotice("help");
+  }
+
+  return <>
+    <header>
+      <button aria-label={en ? "Close settings" : "بستن تنظیمات"} onClick={close}><Icon name="close" /></button>
+      <h2>{en ? "Settings" : "تنظیمات"}</h2>
+    </header>
+    {choices(en).map(([title, key, first, second, firstLabel, secondLabel, firstIcon, secondIcon]) => (
+      <div className="settings-row" key={key}>
+        {title}
+        <div className="settings-options" role="group" aria-label={title}>
+          {[first, second].map((value, index) => {
+            const icon = index ? secondIcon : firstIcon;
+            return <button key={value} aria-label={index ? secondLabel : firstLabel}
+              aria-pressed={values[key] === value} onClick={() => save(key, value)}>
+              {key === "language" ? icon : <Icon name={icon} />}
+            </button>;
+          })}
+        </div>
+      </div>
+    ))}
+    <div className="settings-row">
+      {en ? "Animations" : "نمایش انیمیشن‌ها"}
+      <button className="settings-switch" role="switch" aria-label={en ? "Animations" : "نمایش انیمیشن‌ها"}
+        aria-checked={motion !== "off"} onClick={() => save("motion", motion === "off" ? "on" : "off")} />
+    </div>
+    <div className="settings-row">
+      {en ? "Install web app" : "نصب نسخه وب‌اپ"}
+      <button aria-label={en ? "Install web app" : "نصب نسخه وب‌اپ"} onClick={install}><Icon name="download" /></button>
+    </div>
+    {notice && <p role="status">{notice === "installed"
+      ? (en ? "The web app is already running." : "وب‌اپ در حال اجراست.")
+      : (en ? "Open your browser menu or Share, then choose Add to Home Screen or Install app." : "از منوی مرورگر یا اشتراک‌گذاری، «افزودن به صفحه اصلی» (Add to Home Screen) یا «نصب برنامه» را انتخاب کنید.")}</p>}
+  </>;
+}
+
+export default function Settings() {
+  const en = useEnglishMenu();
+  const [open, setOpen] = useState(false);
+  return <>
+    <button className="menu-favorites about-settings" aria-label={en ? "Settings" : "تنظیمات"} aria-haspopup="dialog"
+      aria-expanded={open} onClick={() => setOpen(true)}><Icon name="gear" /></button>
+    {open && <OverlaySheet position="bottom" label={en ? "Settings" : "تنظیمات"} className="settings-sheet"
+      onExit={() => setOpen(false)}>
+      {close => <SettingsPanel close={close} />}
+    </OverlaySheet>}
+  </>;
+}

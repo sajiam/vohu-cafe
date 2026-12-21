@@ -1,3 +1,5 @@
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishCategory } from "@/lib/search";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useLayoutEffect, useRef } from "react";
 import { products, type Product } from "@/lib/menu-products";
@@ -17,6 +19,7 @@ export default function ProductGrid({
   openProduct: (product: Product) => void;
   changeQuantity: (id: string, n: number) => void;
 }) {
+  const en = useEnglishMenu();
   const swipeHandlers = useCategorySwipe(moveCategory);
   const productGrid = useRef<HTMLDivElement>(null);
   const previousCategory = useRef(category);
@@ -45,7 +48,7 @@ export default function ProductGrid({
   return (
     <section
       className="menu-products-scroll"
-      aria-label={`محصولات ${category}`}
+      aria-label={en ? englishCategory(category) : `محصولات ${category}`}
       key={category}
       {...swipeHandlers}
     >
@@ -60,7 +63,7 @@ export default function ProductGrid({
           />
         ))}
         {categoryProducts.length === 0 && (
-          <p className="menu-empty">محصولات این بخش به‌زودی اضافه می‌شوند.</p>
+          <p className="menu-empty">{en ? "More items coming soon." : "محصولات این بخش به‌زودی اضافه می‌شوند."}</p>
         )}
       </div>
     </section>

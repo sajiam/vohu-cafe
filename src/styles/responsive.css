@@ -8,7 +8,7 @@
   .menu-card-price strong {
     font-size: 13px;
   }
-  .menu-card-price span {
+  .menu-card-price > span {
     font-size: 10px;
   }
   .menu-bottom {

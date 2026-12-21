@@ -1,5 +1,9 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishName } from "@/lib/search";
+import { englishCategory } from "@/lib/search";
+import { englishDescriptions } from "@/lib/menu-descriptions";
 import { formatPrice } from "@/lib/format-price";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +23,8 @@ export default function ProductDetails({
   onQuantityChange: (quantity: number) => void;
   onClose: () => void;
 }) {
+  const en = useEnglishMenu();
+  const name = en ? englishName(product.id) : product.name;
   const [infoOpen, setInfoOpen] = useState(false);
   const infoTrigger = useRef<HTMLButtonElement>(null);
   const popupButton = useRef<HTMLButtonElement>(null);
@@ -40,20 +46,20 @@ export default function ProductDetails({
 
   return (
     <>
-      <OverlaySheet position="bottom" className="product-sheet" label="جزئیات محصول" onExit={onClose}>
+      <OverlaySheet position="bottom" className="product-sheet" label={en ? "Product details" : "جزئیات محصول"} onExit={onClose}>
         {(close) => (
           <>
             <header className="product-sheet-header" dir="ltr" data-sheet-drag>
-              <button type="button" className="product-sheet-icon" onClick={close} aria-label="بستن">
+              <button type="button" className="product-sheet-icon" onClick={close} aria-label={en ? "Close" : "بستن"}>
                 <Image src="/figma/search-close-fill.svg" alt="" width={24} height={24} unoptimized />
               </button>
-              <h2 dir="rtl">{product.category}</h2>
+              <h2 dir={en ? "ltr" : "rtl"}>{en ? englishCategory(product.category) : product.category}</h2>
               <button
                 ref={infoTrigger}
                 type="button"
                 className="product-sheet-icon"
                 onClick={() => setInfoOpen(true)}
-                aria-label="راهنمای صفحه محصول"
+                aria-label={en ? "Product help" : "راهنمای صفحه محصول"}
               >
                 <Image src="/figma/detail-info.svg" alt="" width={24} height={24} unoptimized />
               </button>
@@ -62,7 +68,7 @@ export default function ProductDetails({
               <div className="product-sheet-photo">
                 <Image
                   src={product.image}
-                  alt={product.name}
+                  alt={name}
                   width={343}
                   height={256}
                   draggable={false}
@@ -71,17 +77,17 @@ export default function ProductDetails({
               <div className="product-sheet-title" dir="ltr">
                 {product.available && (
                   <p>
-                    <span>تومان</span>
-                    <strong>{formatPrice(product.price)}</strong>
+                    <span>{en ? "Toman" : "تومان"}</span>
+                    <strong>{formatPrice(product.price, en)}</strong>
                   </p>
                 )}
-                <h3>{product.name}</h3>
+                <h3>{name}</h3>
               </div>
-              <div className="product-sheet-description" dir="rtl">
-                <h4>توضیحات</h4>
+              <div className="product-sheet-description" dir={en ? "ltr" : "rtl"}>
+                <h4>{en ? "Description" : "توضیحات"}</h4>
                 <div className="product-sheet-description-copy">
-                  <p>{product.description}</p>
-                  {product.ingredients && <p>{product.ingredients}</p>}
+                  <p>{en ? englishDescriptions[product.id] ?? product.description : product.description}</p>
+                  {!en && product.ingredients && <p>{product.ingredients}</p>}
                 </div>
               </div>
               <SaveItemButton
@@ -106,7 +112,7 @@ export default function ProductDetails({
               className="product-info-popup"
               role="dialog"
               aria-modal="true"
-              aria-label="راهنمای صفحه محصول"
+              aria-label={en ? "Product help" : "راهنمای صفحه محصول"}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.stopPropagation();
@@ -123,14 +129,14 @@ export default function ProductDetails({
                 type="button"
                 className="product-info-close"
                 onClick={closeInfo}
-                aria-label="بستن راهنما"
+                aria-label={en ? "Close help" : "بستن راهنما"}
               >
                 <Image src="/figma/guide-close.svg" alt="" width={18} height={18} unoptimized />
               </button>
               <span className="product-info-heart" aria-hidden="true">
                 <span />
               </span>
-              <p>اینجا میتونی جزئیات محصول رو بخونی و محصول رو تو موردعلاقه‌هات ذخیره کنی.</p>
+              <p>{en ? "Read the details and save this item to your favorites." : "اینجا میتونی جزئیات محصول رو بخونی و محصول رو تو موردعلاقه‌هات ذخیره کنی."}</p>
             </section>
           </div>,
           document.body,

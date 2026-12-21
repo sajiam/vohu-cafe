@@ -1,0 +1,42 @@
+/* Mirror spatial controls without reversing text, numeric controls or carousel transforms. */
+html:lang(en) {
+  --font-brand: var(--font-sans);
+}
+html:lang(en) :is(.menu-bottom, .about-navigation, .menu-navigation, .product-sheet-header,
+  .product-sheet-title, .search-toolbar, .favorites-card, .favorites-card-content,
+  .menu-card-bottom, .menu-card-price, .product-sheet-title p, .favorites-card-price) {
+  flex-direction: row-reverse;
+}
+html:lang(en) .menu-card-price { justify-content: flex-end; }
+html:lang(en) .menu-card-price strong { font-size: 15px; }
+html:lang(en) .menu-card-price > span { font-size: 11px; }
+html:lang(en) .menu-card-title { font-size: 16px; }
+html:lang(en) .product-sheet-title h3:only-child { margin-left: 0; }
+html:lang(en) .product-sheet-title h3 { font-size: 23px; line-height: 28px; }
+html:lang(en) .product-sheet-title strong { font-size: 19px; }
+html:lang(en) .product-sheet-description { height: auto; min-height: 90px; }
+html:lang(en) .favorites-card-swipe::before,
+html:lang(en) .favorites-delete-action { left: auto; right: 0; }
+html:lang(en) .favorites-card {
+  left: 0;
+  right: var(--favorites-swipe-offset, 0px);
+  transition-property: right;
+}
+html:lang(en) .favorites-card-title { font-size: 16px; }
+html:lang(en) .favorites-card-price strong { font-size: 15px; }
+@media (max-width: 374px) {
+  html:lang(en) .menu-card-price { flex-direction: column-reverse; gap: 0; line-height: 15px; }
+  html:lang(en) .menu-card-price strong { font-size: 13px; }
+  html:lang(en) .menu-card-title { font-size: 14px; }
+}
+html:lang(en) .about-navigation { left: 20px; right: auto; }
+html:lang(en) .banner-slide-image { transform: scaleX(-1); }
+html:lang(en) .banner-row .banner-slide > span {
+  inset: 0 auto 0 16px;
+  width: 46%;
+  display: flex;
+  align-items: center;
+  font: 800 clamp(17px, 5vw, 22px)/1.12 var(--font-sans);
+  text-align: left;
+}
+html:lang(en) .menu-categories button { font-size: 18px; }

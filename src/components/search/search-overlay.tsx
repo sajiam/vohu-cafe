@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { formatNumber } from "@/lib/format-number";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +22,7 @@ export default function SearchOverlay({
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
+  const en = useEnglishMenu();
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -71,7 +73,7 @@ export default function SearchOverlay({
     <OverlaySheet
       position="top"
       className={`search-sheet search-sheet-${state}`}
-      label="جست‌وجو در محصولات"
+      label={en ? "Search products" : "جست‌وجو در محصولات"}
       onEnter={() => input.current?.focus({ preventScroll: true })}
       onExit={() => {
         rememberSearch(searchTerm);
@@ -83,10 +85,10 @@ export default function SearchOverlay({
         <>
           <div className="search-drag-zone" data-sheet-drag aria-hidden="true" />
           <div className="search-toolbar" dir="ltr">
-            <button type="button" className="search-close" onClick={close} aria-label="بستن جست‌وجو">
+            <button type="button" className="search-close" onClick={close} aria-label={en ? "Close search" : "بستن جست‌وجو"}>
               <Image src="/figma/search-close-fill.svg" alt="" width={24} height={24} unoptimized />
             </button>
-            <div className="search-field" dir="rtl">
+            <div className="search-field" dir={en ? "ltr" : "rtl"}>
               {!query && (
                 <span className="search-field-icon" aria-hidden="true">
                   <Image src="/figma/search-field.svg" alt="" width={17} height={17} unoptimized />
@@ -99,8 +101,8 @@ export default function SearchOverlay({
                 onKeyDown={(event) => {
                   if (event.key === "Enter") rememberSearch(query);
                 }}
-                placeholder="جست‌وجو برای قهوه..."
-                aria-label="نام محصول"
+                placeholder={en ? "Search for coffee..." : "جست‌وجو برای قهوه..."}
+                aria-label={en ? "Product name" : "نام محصول"}
               />
               {query && (
                 <button
@@ -111,7 +113,7 @@ export default function SearchOverlay({
                     setQuery("");
                     input.current?.focus({ preventScroll: true });
                   }}
-                  aria-label="پاک کردن متن جست‌وجو"
+                  aria-label={en ? "Clear search" : "پاک کردن متن جست‌وجو"}
                 >
                   <Image src="/figma/search-close-fill.svg" alt="" width={14} height={14} unoptimized />
                 </button>
@@ -120,16 +122,16 @@ export default function SearchOverlay({
           </div>
           {state === "default" && (
             <div className="search-empty" data-sheet-drag>
-              <p>دنبال چی می‌گردی؟</p>
-              <p>نام غذا یا نوشیدنی دلخواهتان را جست‌وجو کنید.</p>
+              <p>{en ? "What are you looking for?" : "دنبال چی می‌گردی؟"}</p>
+              <p>{en ? "Search for a dish or drink." : "نام غذا یا نوشیدنی دلخواهتان را جست‌وجو کنید."}</p>
             </div>
           )}
           {state === "recent" && (
             <div className="search-recent" data-sheet-drag>
               <div className="search-recent-heading">
-                <strong>جست‌وجو</strong>
+                <strong>{en ? "Search" : "جست‌وجو"}</strong>
                 <button type="button" onClick={clearRecent}>
-                  پاک کردن
+                  {en ? "Clear" : "پاک کردن"}
                 </button>
               </div>
               <div className="search-recent-list">
@@ -152,8 +154,8 @@ export default function SearchOverlay({
           {state === "results" && (
             <>
               <div className="search-results-heading" data-sheet-drag>
-                <p>نتایج جست‌وجو برای «{searchTerm}»</p>
-                <span>{formatNumber(results.length)} محصول</span>
+                <p>{en ? `Results for “${searchTerm}”` : `نتایج جست‌وجو برای «${searchTerm}»`}</p>
+                <span>{en ? `${results.length} ${results.length === 1 ? "result" : "results"}` : `${formatNumber(results.length)} محصول`}</span>
               </div>
               <div
                 ref={resultsList}
@@ -179,11 +181,11 @@ export default function SearchOverlay({
           )}
           {state === "no-matches" && (
             <div className="search-empty search-no-matches" data-sheet-drag role="status">
-              <p>نتیجه‌ای برای «{searchTerm}» پیدا نشد</p>
+              <p>{en ? `No results for “${searchTerm}”` : `نتیجه‌ای برای «${searchTerm}» پیدا نشد`}</p>
               <p>
-                املای عبارت را بررسی کنید
+                {en ? "Check your spelling" : "املای عبارت را بررسی کنید"}
                 <br />
-                یا عبارت دیگری بنویسید.
+                {en ? "or try another search." : "یا عبارت دیگری بنویسید."}
               </p>
             </div>
           )}

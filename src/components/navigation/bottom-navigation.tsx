@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { motion, prefersReducedMotion } from "@/lib/motion";
 import Link from "next/link";
 import { useLayoutEffect } from "react";
@@ -56,6 +57,7 @@ export default function BottomNavigation({
   active: "menu" | "about";
   className: string;
 }) {
+  const en = useEnglishMenu();
   useLayoutEffect(() => {
     const transition = pendingTransition;
     if (!transition) return;
@@ -101,14 +103,14 @@ export default function BottomNavigation({
   }, [active]);
 
   return (
-    <nav className={className} aria-label="پیمایش اصلی" dir="ltr">
+    <nav className={className} aria-label={en ? "Main navigation" : "پیمایش اصلی"} dir="ltr">
       <Link
         href="/about"
         aria-current={active === "about" ? "page" : undefined}
         onClick={active === "about" ? undefined : prepareTransition}
       >
         {active === "about" && <span className="bottom-navigation-pill" aria-hidden="true" />}
-        <span className="bottom-navigation-label">درباره کافه وُهو</span>
+        <span className="bottom-navigation-label">{en ? "About Vohu" : "درباره کافه وُهو"}</span>
       </Link>
       <Link
         href="/menu"
@@ -116,7 +118,7 @@ export default function BottomNavigation({
         onClick={active === "menu" ? undefined : prepareTransition}
       >
         {active === "menu" && <span className="bottom-navigation-pill" aria-hidden="true" />}
-        <span className="bottom-navigation-label">{active === "about" ? "منوی کافه" : "منو کافه"}</span>
+        <span className="bottom-navigation-label">{en ? "Menu" : active === "about" ? "منوی کافه" : "منو کافه"}</span>
       </Link>
     </nav>
   );

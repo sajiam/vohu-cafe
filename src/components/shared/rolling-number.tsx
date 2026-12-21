@@ -1,20 +1,22 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { formatNumber } from "@/lib/format-number";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useLayoutEffect, useRef } from "react";
 
 export default function RollingNumber({ value }: { value: number }) {
+  const en = useEnglishMenu();
   const element = useRef<HTMLElement>(null);
   const previous = useRef(value);
-  const currentText = formatNumber(value);
+  const currentText = formatNumber(value, en);
 
   useLayoutEffect(() => {
     const oldValue = previous.current;
     previous.current = value;
     if (oldValue === value || prefersReducedMotion()) return;
 
-    const oldDigits = Array.from(formatNumber(oldValue)).reverse();
+    const oldDigits = Array.from(formatNumber(oldValue, en)).reverse();
     const newDigits = Array.from(element.current?.children ?? []);
     const animations = newDigits.flatMap((digit, index) => {
       const position = newDigits.length - 1 - index;
@@ -35,7 +37,7 @@ export default function RollingNumber({ value }: { value: number }) {
       ];
     });
     return () => animations.forEach((animation) => animation.cancel());
-  }, [value]);
+  }, [value, en]);
 
   return (
     <strong ref={element} className="favorites-rolling-number" aria-label={currentText}>

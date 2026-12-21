@@ -26,7 +26,7 @@ export function useCategorySwipe(
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
       if (start.horizontal && Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.2)
-        moveCategory(dx < 0 ? -1 : 1);
+        moveCategory(Math.sign(dx) * (document.documentElement.dir === "ltr" ? -1 : 1));
       if (start.horizontal)
         window.setTimeout(() => {
           suppressProductClick.current = false;

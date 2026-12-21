@@ -1,3 +1,4 @@
+import { useEnglishMenu } from "@/hooks/use-menu-language";
 import RollingNumber from "@/components/shared/rolling-number";
 
 export default function FavoritesSummary({
@@ -7,20 +8,21 @@ export default function FavoritesSummary({
   totalCount: number;
   totalPrice: number;
 }) {
+  const en = useEnglishMenu();
   return (
-    <div className="favorites-summary" dir="rtl">
+    <div className="favorites-summary" dir={en ? "ltr" : "rtl"}>
       <div>
-        <span>تعداد آیتم‌ها:</span>
-        <p dir="rtl">
+        <span>{en ? "Items" : "تعداد آیتم‌ها:"}</span>
+        <p dir={en ? "ltr" : "rtl"}>
           <RollingNumber value={totalCount} />
-          <small>عدد</small>
+          <small>{en ? (totalCount === 1 ? "item" : "items") : "عدد"}</small>
         </p>
       </div>
       <div>
-        <span>مبلغ کل:</span>
-        <p dir="rtl">
+        <span>{en ? "Total" : "مبلغ کل:"}</span>
+        <p dir={en ? "ltr" : "rtl"}>
           <RollingNumber value={totalPrice} />
-          <small>تومان</small>
+          <small>{en ? "Toman" : "تومان"}</small>
         </p>
       </div>
     </div>

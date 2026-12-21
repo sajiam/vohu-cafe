@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -24,6 +25,7 @@ export default function FavoritesOverlay({
   onOpen: (product: Product) => void;
   onClose: () => void;
 }) {
+  const en = useEnglishMenu();
   const nextProduct = useRef<Product | null>(null);
   const infoTrigger = useRef<HTMLButtonElement>(null);
   const popupButton = useRef<HTMLButtonElement>(null);
@@ -77,7 +79,7 @@ export default function FavoritesOverlay({
       <OverlaySheet
         position="bottom"
         className="favorites-sheet"
-        label="محصولات موردعلاقه"
+        label={en ? "Favorites" : "محصولات موردعلاقه"}
         closeOnDownDragAnywhere
         onExit={() => {
           if (nextProduct.current) onOpen(nextProduct.current);
@@ -87,16 +89,16 @@ export default function FavoritesOverlay({
         {(close) => (
           <>
             <header className="product-sheet-header" dir="ltr" data-sheet-drag>
-              <button type="button" className="product-sheet-icon" onClick={close} aria-label="بستن">
+              <button type="button" className="product-sheet-icon" onClick={close} aria-label={en ? "Close" : "بستن"}>
                 <Image src="/figma/search-close.svg" alt="" width={24} height={24} unoptimized />
               </button>
-              <h2 dir="rtl">انتخاب های من</h2>
+              <h2 dir={en ? "ltr" : "rtl"}>{en ? "My favorites" : "انتخاب های من"}</h2>
               <button
                 ref={infoTrigger}
                 type="button"
                 className="product-sheet-icon"
                 onClick={() => setInfoOpen(true)}
-                aria-label="راهنمای انتخاب‌های من"
+                aria-label={en ? "Favorites help" : "راهنمای انتخاب‌های من"}
               >
                 <span className="product-info-glyph" aria-hidden="true">
                   !
@@ -110,8 +112,8 @@ export default function FavoritesOverlay({
                   <Image src="/figma/heart.svg" alt="" width={40} height={40} unoptimized />
                 </div>
                 <div>
-                  <h3>هنوز محصولی رو ذخیره نکردی!</h3>
-                  <p>برای اضافه کردن هر آیتم، روی علامت + بزن.</p>
+                  <h3>{en ? "No saved items yet" : "هنوز محصولی رو ذخیره نکردی!"}</h3>
+                  <p>{en ? "Tap + to save an item." : "برای اضافه کردن هر آیتم، روی علامت + بزن."}</p>
                 </div>
               </div>
             ) : (
@@ -170,7 +172,7 @@ export default function FavoritesOverlay({
               className="product-info-popup favorites-info-popup"
               role="dialog"
               aria-modal="true"
-              aria-label="راهنمای انتخاب‌های من"
+              aria-label={en ? "Favorites help" : "راهنمای انتخاب‌های من"}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.stopPropagation();
@@ -187,7 +189,7 @@ export default function FavoritesOverlay({
                 type="button"
                 className="product-info-close"
                 onClick={closeInfo}
-                aria-label="بستن راهنما"
+                aria-label={en ? "Close help" : "بستن راهنما"}
               >
                 <Image src="/figma/guide-close.svg" alt="" width={18} height={18} unoptimized />
               </button>
@@ -195,7 +197,7 @@ export default function FavoritesOverlay({
                 <span />
               </span>
               <p>
-                محصولات مورد علاقه‌ات میاد اینجا، میتونی همشو یه جا ببینی، مقایسه کنی و بعد نشونش بدی.
+                {en ? "Review and compare your saved items here." : "محصولات مورد علاقه‌ات میاد اینجا، میتونی همشو یه جا ببینی، مقایسه کنی و بعد نشونش بدی."}
               </p>
             </section>
           </div>,

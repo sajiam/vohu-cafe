@@ -1,3 +1,5 @@
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishCategory } from "@/lib/search";
 import Image from "next/image";
 import type { RefObject } from "react";
 import { categories } from "@/lib/menu-products";
@@ -14,9 +16,10 @@ export default function CategoryBar({
   categoryButtons,
   onSearch,
 }: CategoryBarProps) {
+  const en = useEnglishMenu();
   return (
-    <nav className="menu-categories" aria-label="دسته‌بندی منو">
-      <button type="button" onClick={onSearch} className="menu-search" aria-label="جست‌وجو در منو">
+    <nav className="menu-categories" aria-label={en ? "Menu categories" : "دسته‌بندی منو"}>
+      <button type="button" onClick={onSearch} className="menu-search" aria-label={en ? "Search menu" : "جست‌وجو در منو"}>
         <span className="menu-search-icon" aria-hidden="true">
           <Image src="/figma/category-search.svg" alt="" width={19} height={19} unoptimized />
         </span>
@@ -33,7 +36,7 @@ export default function CategoryBar({
           className={`menu-category${category === item ? " is-active" : ""}`}
         >
           <span className="menu-category-fill" aria-hidden="true" />
-          <span className="menu-category-label">{item}</span>
+          <span className="menu-category-label">{en ? englishCategory(item) : item}</span>
         </button>
       ))}
     </nav>

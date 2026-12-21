@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { formatNumber } from "@/lib/format-number";
 import Image from "next/image";
 import BannerCarousel from "@/components/menu/banner-carousel";
@@ -16,6 +17,7 @@ import { useRef, useState } from "react";
 import { categories, products, type Product } from "@/lib/menu-products";
 
 export default function MenuPage() {
+  const en = useEnglishMenu();
   const [category, setCategory] = useState(categories[0]);
   const [panel, setPanel] = useState<"search" | "favorites" | "product" | null>(null);
   const [selected, setSelected] = useState<Product>(products[0]);
@@ -61,20 +63,20 @@ export default function MenuPage() {
           type="button"
           onClick={() => setPanel("favorites")}
           className="menu-favorites"
-          aria-label={`آیتم‌های ذخیره‌شده، ${savedProducts.length} محصول`}
+          aria-label={en ? `Saved items, ${savedProducts.length}` : `آیتم‌های ذخیره‌شده، ${savedProducts.length} محصول`}
         >
           <span
             key={favoritePulse}
             className={`menu-favorites-bookmark${favoritePulse ? " is-celebrating" : ""}`}
           >
-            <Image src="/figma/favorites-bookmark.svg" alt="" width={40} height={40} unoptimized />
+            <Image src="/figma/favorites-bookmark.svg" alt="" width={32} height={32} unoptimized />
           </span>
           {savedProducts.length > 0 && (
             <span
               key={`badge-${favoritePulse}`}
               className={`menu-badge${favoritePulse ? " is-celebrating" : ""}`}
             >
-              {formatNumber(savedProducts.length)}
+              {formatNumber(savedProducts.length, en)}
             </span>
           )}
         </button>

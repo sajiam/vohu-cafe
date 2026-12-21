@@ -1,3 +1,5 @@
+import { useEnglishMenu } from "@/hooks/use-menu-language";
+import { englishName } from "@/lib/search";
 import { formatNumber } from "@/lib/format-number";
 import { prefersReducedMotion } from "@/lib/motion";
 import Image from "next/image";
@@ -13,6 +15,8 @@ export default function ProductStepper({
   quantity: number;
   onQuantityChange: (quantity: number) => void;
 }) {
+  const en = useEnglishMenu();
+  const name = englishName(product.id);
   const [countMotion, setCountMotion] = useState<{
     from: number;
     to: number;
@@ -54,7 +58,7 @@ export default function ProductStepper({
   return (
     <div
       className={`menu-stepper${quantity > 0 ? " is-selected" : ""}`}
-      aria-label={`تعداد ${product.name}`}
+      aria-label={en ? `Quantity of ${name}` : `تعداد ${product.name}`}
     >
       <button
         type="button"
@@ -62,7 +66,7 @@ export default function ProductStepper({
         onClick={() => changeCount(quantity - 1)}
         disabled={!product.available || quantity === 0}
         tabIndex={quantity > 0 ? 0 : -1}
-        aria-label={`کم کردن ${product.name}`}
+        aria-label={en ? `Decrease ${name}` : `کم کردن ${product.name}`}
       >
         <Image src="/figma/stepper-minus.svg" alt="" width={18} height={18} unoptimized />
       </button>
@@ -77,7 +81,7 @@ export default function ProductStepper({
             className={`is-leaving-${countMotion.direction}`}
             aria-hidden="true"
           >
-            {formatNumber(countMotion.from)}
+            {formatNumber(countMotion.from, en)}
           </b>
         )}
         {quantity > 0 && (
@@ -85,7 +89,7 @@ export default function ProductStepper({
             key={countMotion?.to === quantity ? `new-${countMotion.id}` : "current"}
             className={countMotion?.to === quantity ? `is-entering-${countMotion.direction}` : undefined}
           >
-            {formatNumber(quantity)}
+            {formatNumber(quantity, en)}
           </b>
         )}
       </span>
@@ -98,9 +102,9 @@ export default function ProductStepper({
         aria-label={
           product.available
             ? quantity > 0
-              ? `زیاد کردن ${product.name}`
-              : `افزودن ${product.name}`
-            : `${product.name} ناموجود است`
+              ? en ? `Increase ${name}` : `زیاد کردن ${product.name}`
+              : en ? `Add ${name}` : `افزودن ${product.name}`
+            : en ? `${name} unavailable` : `${product.name} ناموجود است`
         }
       >
         <Image src="/figma/stepper-plus.svg" alt="" width={18} height={18} unoptimized />
