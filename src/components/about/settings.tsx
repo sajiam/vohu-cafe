@@ -18,12 +18,12 @@ function Icon({ name }: { name: string }) {
 
 const choices = (en: boolean) => en ? ([
   ["Appearance", "theme", "light", "dark", "Light", "Dark", "sun", "moon"],
+  ["Menu layout", "view", "grid", "list", "Grid", "List", "grid", "list"],
   ["Language", "language", "fa", "en", "Persian", "English", "FA", "EN"],
-  ["Menu layout", "view", "list", "grid", "List", "Grid", "list", "grid"],
 ] as const) : [
   ["حالت نمایش", "theme", "light", "dark", "روشن", "تاریک", "sun", "moon"],
+  ["نمایش آیتم‌ها", "view", "grid", "list", "شبکه‌ای", "فهرستی", "grid", "list"],
   ["زبان منو", "language", "fa", "en", "فارسی", "انگلیسی", "FA", "EN"],
-  ["نحوه نمایش آیتم‌ها", "view", "list", "grid", "فهرستی", "شبکه‌ای", "list", "grid"],
 ] as const;
 
 function save(key: string, value: string) {
@@ -33,6 +33,10 @@ function save(key: string, value: string) {
   } catch {
     // Keep this session usable without browser storage.
   }
+}
+
+function revealNotice(node: HTMLParagraphElement | null) {
+  node?.scrollIntoView({ block: "nearest" });
 }
 
 function SettingsPanel({ close }: { close: () => void }) {
@@ -68,32 +72,36 @@ function SettingsPanel({ close }: { close: () => void }) {
       <button aria-label={en ? "Close settings" : "بستن تنظیمات"} onClick={close}><Icon name="close" /></button>
       <h2>{en ? "Settings" : "تنظیمات"}</h2>
     </header>
-    {choices(en).map(([title, key, first, second, firstLabel, secondLabel, firstIcon, secondIcon]) => (
-      <div className="settings-row" key={key}>
-        {title}
-        <div className="settings-options" role="group" aria-label={title}>
-          {[first, second].map((value, index) => {
-            const icon = index ? secondIcon : firstIcon;
-            return <button key={value} aria-label={index ? secondLabel : firstLabel}
-              aria-pressed={values[key] === value} onClick={() => save(key, value)}>
-              {key === "language" ? icon : <Icon name={icon} />}
-            </button>;
-          })}
+    <div className="settings-scroll" data-sheet-scroll data-sheet-momentum>
+      <div className="settings-group">
+        {choices(en).map(([title, key, first, second, firstLabel, secondLabel, firstIcon, secondIcon]) => (
+          <div className="settings-row" key={key}>
+            {title}
+            <div className="settings-options" role="group" aria-label={title}>
+              {[first, second].map((value, index) => {
+                const icon = index ? secondIcon : firstIcon;
+                return <button key={value} aria-label={index ? secondLabel : firstLabel}
+                  aria-pressed={values[key] === value} onClick={() => save(key, value)}>
+                  {key === "language" ? icon : <Icon name={icon} />}
+                </button>;
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="settings-row">
+          {en ? "Animations" : "انیمیشن‌ها"}
+          <button className="settings-switch" role="switch" aria-label={en ? "Animations" : "نمایش انیمیشن‌ها"}
+            aria-checked={motion !== "off"} onClick={() => save("motion", motion === "off" ? "on" : "off")} />
+        </div>
+        <div className="settings-row">
+          {en ? "Install web app" : "نصب نسخه وب اپ"}
+          <button aria-label={en ? "Install web app" : "نصب نسخه وب‌اپ"} onClick={install}><Icon name="download" /></button>
         </div>
       </div>
-    ))}
-    <div className="settings-row">
-      {en ? "Animations" : "نمایش انیمیشن‌ها"}
-      <button className="settings-switch" role="switch" aria-label={en ? "Animations" : "نمایش انیمیشن‌ها"}
-        aria-checked={motion !== "off"} onClick={() => save("motion", motion === "off" ? "on" : "off")} />
+      {notice && <p role="status" ref={revealNotice}>{notice === "installed"
+        ? (en ? "The web app is already running." : "وب‌اپ در حال اجراست.")
+        : (en ? "Open your browser menu or Share, then choose Add to Home Screen or Install app." : "از منوی مرورگر یا اشتراک‌گذاری، «افزودن به صفحه اصلی» (Add to Home Screen) یا «نصب برنامه» را انتخاب کنید.")}</p>}
     </div>
-    <div className="settings-row">
-      {en ? "Install web app" : "نصب نسخه وب‌اپ"}
-      <button aria-label={en ? "Install web app" : "نصب نسخه وب‌اپ"} onClick={install}><Icon name="download" /></button>
-    </div>
-    {notice && <p role="status">{notice === "installed"
-      ? (en ? "The web app is already running." : "وب‌اپ در حال اجراست.")
-      : (en ? "Open your browser menu or Share, then choose Add to Home Screen or Install app." : "از منوی مرورگر یا اشتراک‌گذاری، «افزودن به صفحه اصلی» (Add to Home Screen) یا «نصب برنامه» را انتخاب کنید.")}</p>}
   </>;
 }
 

@@ -7,7 +7,10 @@ test("settings open from below, respond to theme and persist menu preferences", 
   const panel = page.locator(".settings-sheet");
   await gear.click();
   await expect(panel).toHaveCSS("animation-name", "sheet-move-in");
-  await expect(panel).toHaveCSS("height", "468px");
+  await expect(panel).toHaveCSS("height", "488px");
+  await expect(panel.locator(".settings-row")).toHaveCount(5);
+  await expect(panel.locator(".settings-row").first()).toHaveCSS("height", "74px");
+  await expect(panel.locator(".settings-options").first()).toHaveCSS("width", "78px");
   await panel.getByLabel("تاریک").click();
   await expect(panel).toHaveCSS("background-color", "rgb(17, 18, 20)");
   await panel.getByLabel("انگلیسی").click();
@@ -55,7 +58,7 @@ test("uses a browser install prompt once and otherwise shows instructions", asyn
   await install.click();
   await expect(page.locator("body")).toHaveAttribute("data-prompted", "true");
   await install.click();
-  await expect(page.getByRole("status").filter({ hasText: "Add to Home Screen" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Add to Home Screen" })).toBeInViewport();
   expect(await page.locator(".settings-sheet").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
