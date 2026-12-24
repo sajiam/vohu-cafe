@@ -2,6 +2,7 @@
 
 import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { useState, useSyncExternalStore } from "react";
+import { savePreference, toggleTheme } from "@/components/shared/preferences";
 import OverlaySheet from "@/components/shared/overlay-sheet";
 
 type InstallPrompt = Event & { prompt: () => Promise<{ outcome: string }> };
@@ -25,15 +26,6 @@ const choices = (en: boolean) => en ? ([
   ["نمایش آیتم‌ها", "view", "grid", "list", "شبکه‌ای", "فهرستی", "grid", "list"],
   ["زبان منو", "language", "fa", "en", "فارسی", "انگلیسی", "FA", "EN"],
 ] as const;
-
-function save(key: string, value: string) {
-  document.documentElement.dataset[key] = value;
-  try {
-    localStorage.setItem("vohu-" + key, value);
-  } catch {
-    // Keep this session usable without browser storage.
-  }
-}
 
 function revealNotice(node: HTMLParagraphElement | null) {
   node?.scrollIntoView({ block: "nearest" });
@@ -81,8 +73,9 @@ function SettingsPanel({ close }: { close: () => void }) {
               aria-label={title + " — " + secondLabel}
               aria-pressed={values[key] === second}
               onClick={(event) => {
-                if (key === "theme") event.currentTarget.dataset.animated = "true";
-                save(key, values[key] === second ? first : second);
+                const next = values[key] === second ? first : second;
+                if (key === "theme") toggleTheme(event);
+                else savePreference(key, next);
               }}>
               <span aria-hidden="true">{key === "language" ? firstIcon : <Icon name={firstIcon} />}</span>
               <span aria-hidden="true">{key === "language" ? secondIcon : <Icon name={secondIcon} />}</span>
@@ -92,7 +85,7 @@ function SettingsPanel({ close }: { close: () => void }) {
         <div className="settings-row">
           {en ? "Animations" : "انیمیشن‌ها"}
           <button className="settings-switch" role="switch" aria-label={en ? "Animations" : "نمایش انیمیشن‌ها"}
-            aria-checked={motion !== "off"} onClick={() => save("motion", motion === "off" ? "on" : "off")} />
+            aria-checked={motion !== "off"} onClick={() => savePreference("motion", motion === "off" ? "on" : "off")} />
         </div>
         <div className="settings-row">
           {en ? "Install web app" : "نصب نسخه وب اپ"}

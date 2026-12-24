@@ -1,16 +1,6 @@
 import { useEnglishMenu } from "@/hooks/use-menu-language";
 import CategoryBar, { type CategoryBarProps } from "@/components/menu/category-bar";
-
-function toggleTheme() {
-  const root = document.documentElement;
-  const theme = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = theme;
-  try {
-    localStorage.setItem("vohu-theme", theme);
-  } catch {
-    // The toggle still works when storage is disabled.
-  }
-}
+import { toggleTheme } from "@/components/shared/preferences";
 
 export default function MenuHeader(props: CategoryBarProps) {
   const en = useEnglishMenu();
