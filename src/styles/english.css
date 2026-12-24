@@ -29,7 +29,7 @@ html:lang(en) .favorites-card-price strong { font-size: 15px; }
   html:lang(en) .menu-card-price strong { font-size: 13px; }
   html:lang(en) .menu-card-title { font-size: 14px; }
 }
-html:lang(en) .about-navigation { left: 20px; right: auto; }
+html:lang(en) .about-navigation { left: var(--about-inset); right: auto; }
 html:lang(en) .banner-slide-image { transform: scaleX(-1); }
 html:lang(en) .banner-row .banner-slide > span {
   inset: 0 auto 0 16px;

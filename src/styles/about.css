@@ -1,4 +1,5 @@
 .about-screen {
+  --about-inset: calc((100% - min(100%, var(--content-width))) / 2 + 12px);
   position: relative;
   min-height: 100dvh;
   overflow: hidden;
@@ -52,7 +53,7 @@
 
 .about-screen .about-settings {
   position: absolute;
-  inset-inline-end: 20px;
+  inset-inline-end: var(--about-inset);
   bottom: calc(27px + env(safe-area-inset-bottom, 0px));
   color: white;
 }
@@ -76,7 +77,6 @@
   --ease-sheet-in: ease-out;
   display: flex;
   flex-direction: column;
-  width: min(100%, 1024px);
   height: 488px;
   overflow: hidden;
   padding: 16px 16px max(34px, env(safe-area-inset-bottom, 0px));
@@ -127,7 +127,7 @@
 }
 .settings-sheet header .settings-icon { width: 24px; height: 24px; }
 .settings-scroll {
-  width: min(100%, 480px);
+  width: 100%;
   margin-inline: auto;
   min-height: 0;
   overflow-y: auto;
@@ -158,18 +158,36 @@
   background: var(--counter);
   border-radius: 20px;
 }
-.settings-options {
+.settings-sheet .settings-options {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 2px;
   font-size: 14px;
+  position: relative;
+  isolation: isolate;
 }
-.settings-options button { width: 34px; height: 34px; }
-.settings-options .settings-icon { mask-size: contain; }
-.settings-options [aria-pressed="true"] {
-  color: var(--canvas);
+.settings-options::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   background: var(--primary);
+  z-index: -1;
+}
+.settings-options[aria-pressed="true"]::before {
+  transform: translateX(38px);
+}
+.settings-options:dir(rtl)[aria-pressed="true"]::before {
+  transform: translateX(-38px);
+}
+.settings-options > span { display: grid; place-items: center; width: 34px; height: 34px; }
+.settings-options .settings-icon { mask-size: contain; }
+.settings-options[aria-pressed="false"] > span:first-child,
+.settings-options[aria-pressed="true"] > span:last-child {
+  color: var(--canvas);
 }
 .settings-switch::after {
   content: "";
@@ -184,7 +202,7 @@
   transform: translateX(-19px);
   background: var(--secondary);
 }
-.settings-sheet .settings-row > button .settings-icon {
+.settings-sheet .settings-row > button:not(.settings-options) .settings-icon {
   width: 20px;
   height: 20px;
   mask-size: contain;
@@ -192,4 +210,90 @@
 .settings-sheet p { font-size: 14px; padding: 8px; }
 @media (max-width: 374px) {
   .about-screen .about-settings { bottom: calc(23px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .settings-sheet {
+    --settings-spring: 320ms cubic-bezier(.22, 1.35, .36, 1);
+  }
+  .settings-options::before,
+  .settings-switch::after {
+    transition: transform var(--settings-spring, 0s), background-color 160ms;
+  }
+  .settings-sheet button {
+    transition: scale var(--settings-spring, 0s), color 140ms, background-color 160ms;
+  }
+  .settings-sheet button:active {
+    scale: .9;
+    transition-duration: 80ms;
+  }
+  .settings-options[aria-pressed="false"] > span:first-child .settings-icon,
+  .settings-options[aria-pressed="true"] > span:last-child .settings-icon {
+    animation: settings-select var(--settings-spring, 0s);
+  }
+  .settings-sheet header button:active .settings-icon {
+    rotate: 45deg;
+  }
+  .settings-sheet .settings-icon {
+    transition: rotate var(--settings-spring, 0s);
+  }
+}
+@keyframes settings-select {
+  from { transform: scale(.75) rotate(-12deg); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .settings-options[data-setting="theme"][data-animated] {
+    --sky-highlight: #ffb13c;
+    --sky-arrival: sunrise;
+  }
+  html:not([data-motion="off"]) .settings-options[data-setting="theme"][data-animated][aria-pressed="true"] {
+    --sky-highlight: #91baff;
+    --sky-arrival: moonrise;
+  }
+  .settings-options[data-setting="theme"]::before {
+    transition: transform 390ms cubic-bezier(.3, 0, .15, 1.18), background-color 240ms;
+  }
+  .settings-options[data-setting="theme"][aria-pressed] > span .settings-icon {
+    animation: none;
+  }
+  .settings-options[data-setting="theme"][aria-pressed="false"] > span:first-child,
+  .settings-options[data-setting="theme"][aria-pressed="true"] > span:last-child {
+    animation: var(--sky-arrival, none) 500ms ease-out;
+  }
+  .settings-options[data-setting="theme"] > span {
+    position: relative;
+  }
+  .settings-options[data-setting="theme"] > span::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  html:not([data-motion="off"]) .settings-options[data-animated][aria-pressed="true"] > span:last-child::after {
+    background: #5276ba;
+    box-shadow: -2px 6px 0 -1px #5276ba, -6px -1px 0 -1px #5276ba;
+    animation: night-stars 480ms 160ms ease-out;
+  }
+}
+@keyframes sunrise {
+  0% { scale: .75; rotate: -90deg; }
+  65% { scale: 1.08; rotate: 8deg; filter: drop-shadow(0 0 4px var(--sky-highlight)); }
+  100% { scale: 1; rotate: 0deg; }
+}
+@keyframes moonrise {
+  0% { scale: .72; rotate: 45deg; }
+  65% { scale: 1.06; rotate: -10deg; filter: drop-shadow(0 0 3px var(--sky-highlight)); }
+  100% { scale: 1; rotate: 0deg; }
+}
+@keyframes night-stars {
+  0% { opacity: 0; transform: translateY(4px) scale(.4); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-2px); }
 }

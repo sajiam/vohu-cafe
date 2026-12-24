@@ -89,7 +89,26 @@ test("language mirrors the entire app and keeps the full list price", async ({ p
   await page.getByLabel("Close search").click();
   await page.getByRole("link", { name: "About Vohu" }).click();
   await page.locator(".about-settings").click();
-  await page.getByRole("button", { name: "Persian" }).click();
+  await page.getByRole("button", { name: /Language/ }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("dialog")).toHaveAccessibleName("تنظیمات");
+});
+
+test.describe("touch settings", () => {
+  test.use({ hasTouch: true });
+  test("both halves and the center toggle in either direction", async ({ page }) => {
+    await page.goto("/about");
+    await page.locator(".about-settings").tap();
+    await expect(page.locator(".settings-options, .settings-switch")).toHaveCount(4);
+    for (const control of await page.locator(".settings-options, .settings-switch").all()) {
+      const attr = await control.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed";
+      const initial = await control.getAttribute(attr);
+      for (const x of [6, 39, 70]) {
+        for (const expected of [String(initial !== "true"), initial!]) {
+          await control.tap({ position: { x, y: 19 } });
+          await expect(control).toHaveAttribute(attr, expected);
+        }
+      }
+    }
+  });
 });

@@ -286,6 +286,7 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
+  padding-inline: 24px;
   transform: translateY(-60px);
   text-align: center;
 }
@@ -329,7 +330,7 @@
 .favorites-sheet .favorites-list {
   position: relative;
   z-index: 0;
-  padding: 16px 20px 140px;
+  padding: 16px 20px 156px;
   gap: 8px;
   overscroll-behavior: contain;
 }

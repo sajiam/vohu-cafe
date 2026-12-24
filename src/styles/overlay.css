@@ -19,7 +19,7 @@
 }
 .overlay-sheet {
   position: relative;
-  width: min(100%, 480px);
+  width: min(100%, var(--content-width));
   max-height: 85dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
