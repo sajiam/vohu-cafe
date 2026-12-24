@@ -19,7 +19,7 @@
   line-height: 26px;
 }
 .product-sheet > .product-sheet-header {
-  width: min(390px, 100%);
+  width: 100%;
   align-self: center;
 }
 .product-sheet-icon {
@@ -47,7 +47,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  width: min(390px, 100%);
+  width: 100%;
   min-height: 0;
   margin-inline: auto;
   padding: 24px 24px 34px;

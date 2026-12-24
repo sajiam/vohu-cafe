@@ -1,6 +1,6 @@
 .about-navigation {
   position: absolute;
-  right: 20px;
+  right: var(--about-inset);
   bottom: calc(26px + env(safe-area-inset-bottom, 0px));
 }
 .about-navigation,
@@ -10,7 +10,7 @@
   display: flex;
   gap: 4px;
   flex-shrink: 0;
-  width: min(270px, calc(100vw - 120px));
+  width: min(270px, calc(100vw - 86px));
   height: 64px;
   padding: 4px;
   border-radius: 100px;
@@ -69,8 +69,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 18px;
-  width: min(calc(100% - 40px), 440px);
+  gap: 0;
+  width: calc(min(100%, var(--content-width)) - 24px);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -151,7 +151,7 @@
 }
 .menu-navigation {
   position: relative;
-  width: min(270px, calc(100vw - 120px));
+  width: min(270px, calc(100vw - 86px));
   height: 64px;
 }
 .menu-navigation a,

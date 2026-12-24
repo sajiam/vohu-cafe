@@ -74,18 +74,19 @@ function SettingsPanel({ close }: { close: () => void }) {
     </header>
     <div className="settings-scroll" data-sheet-scroll data-sheet-momentum>
       <div className="settings-group">
-        {choices(en).map(([title, key, first, second, firstLabel, secondLabel, firstIcon, secondIcon]) => (
+        {choices(en).map(([title, key, first, second, , secondLabel, firstIcon, secondIcon]) => (
           <div className="settings-row" key={key}>
             {title}
-            <div className="settings-options" role="group" aria-label={title}>
-              {[first, second].map((value, index) => {
-                const icon = index ? secondIcon : firstIcon;
-                return <button key={value} aria-label={index ? secondLabel : firstLabel}
-                  aria-pressed={values[key] === value} onClick={() => save(key, value)}>
-                  {key === "language" ? icon : <Icon name={icon} />}
-                </button>;
-              })}
-            </div>
+            <button type="button" className="settings-options" data-setting={key}
+              aria-label={title + " — " + secondLabel}
+              aria-pressed={values[key] === second}
+              onClick={(event) => {
+                if (key === "theme") event.currentTarget.dataset.animated = "true";
+                save(key, values[key] === second ? first : second);
+              }}>
+              <span aria-hidden="true">{key === "language" ? firstIcon : <Icon name={firstIcon} />}</span>
+              <span aria-hidden="true">{key === "language" ? secondIcon : <Icon name={secondIcon} />}</span>
+            </button>
           </div>
         ))}
         <div className="settings-row">
