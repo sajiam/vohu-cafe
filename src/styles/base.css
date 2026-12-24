@@ -34,6 +34,9 @@ button {
   html {
     background: var(--outer-background);
   }
+  html[data-theme="light"]:has(.about-screen) {
+    background: var(--color-vohu-black);
+  }
   body {
     width: min(100%, var(--content-width));
     margin-inline: auto;
