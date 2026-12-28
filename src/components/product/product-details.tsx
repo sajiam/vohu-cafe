@@ -24,7 +24,7 @@ export default function ProductDetails({
   onClose: () => void;
 }) {
   const en = useEnglishMenu();
-  const name = en ? englishName(product.id) : product.name;
+  const name = en ? englishName(product.id, product.name) : product.name;
   const [infoOpen, setInfoOpen] = useState(false);
   const infoTrigger = useRef<HTMLButtonElement>(null);
   const popupButton = useRef<HTMLButtonElement>(null);
@@ -67,7 +67,7 @@ export default function ProductDetails({
             <div className="product-sheet-body">
               <div className="product-sheet-photo">
                 <Image
-                  src={product.image}
+                  unoptimized={product.image.startsWith("/api/photos")} src={product.image}
                   alt={name}
                   width={343}
                   height={256}

@@ -1,10 +1,8 @@
 import { readdir } from "node:fs/promises";
-import { banners } from "@/lib/banners";
-import { products } from "../../../lib/menu-products";
-
-export const dynamic = "force-static";
+import { readCatalog } from "@/lib/store";
 
 export async function GET() {
+  const { products, banners } = readCatalog();
   const fonts = await readdir("public/fonts");
   const icons = await readdir("public/figma");
   return Response.json({

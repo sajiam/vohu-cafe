@@ -105,6 +105,8 @@ html.theme-reveal::view-transition-new(root) {
   line-height: 26px;
   font-weight: 600;
 }
+.overlay-sheet.settings-sheet:has(.dashboard-entry) { height: 562px; }
+.dashboard-entry:dir(ltr) svg { transform: rotate(180deg); }
 .settings-sheet::before {
   content: "";
   position: absolute;
@@ -130,7 +132,7 @@ html.theme-reveal::view-transition-new(root) {
   border-radius: 100px;
   transition: background-color 160ms, color 160ms;
 }
-.settings-sheet button:focus-visible {
+.settings-sheet :is(button, .dashboard-entry):focus-visible {
   outline: 2px solid #4a8cff;
   outline-offset: -2px;
 }
@@ -314,3 +316,9 @@ html.theme-reveal::view-transition-new(root) {
   40% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-2px); }
 }
+
+.about-brand { height:auto; max-height:65dvh; overflow:auto; justify-content:safe center; }
+.about-brand :is(h1,p) { white-space:normal; overflow-wrap:anywhere; }
+.about-brand a { text-decoration:underline; }
+.menu-header h1,.bottom-navigation-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.menu-header .theme-toggle { flex-shrink:0; }

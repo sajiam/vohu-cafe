@@ -27,7 +27,7 @@ export default function FavoriteItem({
   onDelete: () => void;
 }) {
   const en = useEnglishMenu();
-  const name = en ? englishName(product.id) : product.name;
+  const name = en ? englishName(product.id, product.name) : product.name;
   const [dragX, setDragX] = useState<number | null>(null);
   const gesture = useRef<{
     id: number;
@@ -220,7 +220,7 @@ export default function FavoriteItem({
           onClick={onOpen}
           aria-label={en ? `Details for ${name}` : `جزئیات ${name}`}
         >
-          <Image src={product.image} alt="" width={109} height={77} draggable={false} />
+          <Image unoptimized={product.image.startsWith("/api/photos")} src={product.image} alt="" width={109} height={77} draggable={false} />
         </button>
       </article>
     </div>

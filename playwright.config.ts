@@ -1,6 +1,10 @@
 import { defineConfig } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-const baseURL = "http://127.0.0.1:3198";
+const port = Number(process.env.PLAYWRIGHT_PORT || 3198);
+const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   workers: 2,
@@ -14,8 +18,13 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3198",
-    url: baseURL,
+    env: {
+      VOHU_DATA_DIR: join(tmpdir(), "vohu-e2e-" + randomUUID()),
+      VOHU_ADMIN_PIN: "098765",
+      VOHU_ADMIN_PASSWORD: randomUUID(),
+    },
+    command: `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port}`,
+    url: baseURL + "/admin",
     reuseExistingServer: false,
   },
 });

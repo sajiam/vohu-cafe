@@ -3,12 +3,13 @@
 import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { englishName } from "@/lib/search";
 import Image from "next/image";
-import { positions, useBannerCarousel } from "@/hooks/use-banner-carousel";
-import { banners } from "@/lib/banners";
+import { useBannerCarousel } from "@/hooks/use-banner-carousel";
+import type { Banner } from "@/lib/catalog";
 
-export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: string) => void }) {
+export default function BannerCarousel({ banners, onOpenProduct }: { banners: Banner[]; onOpenProduct: (id: string) => void }) {
   const en = useEnglishMenu();
   const {
+    positions,
     active,
     offset,
     dragging,
@@ -20,7 +21,7 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
     transformFor,
     openBanner,
     change,
-  } = useBannerCarousel(onOpenProduct);
+  } = useBannerCarousel(onOpenProduct, banners.length);
   return (
     <section
       className={`banner-carousel banner-row${opening ? " is-opening" : ""}${dragging || animating ? " is-floating" : ""}`}
@@ -32,7 +33,7 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
       <div
         className={`banner-row-track${dragging ? " is-dragging" : ""}`}
         data-slot={positions.indexOf(active)}
-        style={{ "--banner-drag": `${offset * 0.35}px` } as React.CSSProperties}
+        style={{ "--slot": positions.indexOf(active), "--banner-drag": `${offset * 0.35}px` } as React.CSSProperties}
       >
         {positions.map((index) => {
           const banner = banners[index];
@@ -48,7 +49,7 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
               style={transformFor(index)}
               tabIndex={active === index ? 0 : -1}
               aria-hidden={active !== index}
-              aria-label={en ? `Details for ${englishName(banner.id)}` : `جزئیات ${banner.name}`}
+              aria-label={en ? `Details for ${englishName(banner.id, banner.name)}` : `جزئیات ${banner.name}`}
               onClick={() => openBanner(banner.id)}
             >
               <Image
@@ -61,7 +62,7 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
                 draggable={false}
                 unoptimized
               />
-              <span>{en ? englishName(banner.id) : banner.name}</span>
+              <span>{en ? englishName(banner.id, banner.name) : banner.name}</span>
             </button>
           );
         })}
@@ -71,7 +72,7 @@ export default function BannerCarousel({ onOpenProduct }: { onOpenProduct: (id: 
           <button
             key={index}
             type="button"
-            aria-label={en ? `Show ${englishName(banners[index].id)}` : `نمایش بنر ${banners[index].name}`}
+            aria-label={en ? `Show ${englishName(banners[index].id, banners[index].name)}` : `نمایش بنر ${banners[index].name}`}
             aria-pressed={active === index}
             onClick={() =>
               void change(index, -Math.sign(positions.indexOf(index) - positions.indexOf(active)))

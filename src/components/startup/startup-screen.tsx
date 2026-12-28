@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { preload } from "react-dom";
 import { usePathname } from "next/navigation";
-import { banners } from "@/lib/banners";
 import Loading from "@/app/loading";
 import ConnectionScreen from "@/components/startup/connection-screen";
 import MenuSkeleton from "@/components/startup/menu-skeleton";
@@ -20,10 +18,11 @@ function scheduleCache() {
 
 export default function StartupScreen({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Discover menu assets in the initial HTML while the splash is still visible.
-  if (pathname === "/" || pathname === "/menu") {
-    preload(banners[0].image, { as: "image", fetchPriority: "low" });
-  }
+  return pathname === "/admin" || pathname === "/admin/preview"
+    ? children : <PublicStartup>{children}</PublicStartup>;
+}
+
+function PublicStartup({ children }: { children: React.ReactNode }) {
 
   const [status, setStatus] = useState<StartupStatus>("loading");
   const [run, setRun] = useState(0);

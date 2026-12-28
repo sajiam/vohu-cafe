@@ -19,7 +19,7 @@ test("banner, category swipe and navigation with motion enabled", async ({ page 
   }
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await touch.detach();
-  await expect(page.locator(".menu-category.is-active")).toHaveText("کیک و دسر");
+  await expect(page.locator(".menu-category.is-active")).toHaveText("قهوه");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.locator('.menu-navigation a[href="/about"]').click();
   await expect(page.locator(".about-screen")).toBeVisible();

@@ -16,7 +16,7 @@ export default function ProductStepper({
   onQuantityChange: (quantity: number) => void;
 }) {
   const en = useEnglishMenu();
-  const name = englishName(product.id);
+  const name = englishName(product.id, product.name);
   const [countMotion, setCountMotion] = useState<{
     from: number;
     to: number;

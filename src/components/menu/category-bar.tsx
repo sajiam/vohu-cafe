@@ -2,15 +2,17 @@ import { useEnglishMenu } from "@/hooks/use-menu-language";
 import { englishCategory } from "@/lib/search";
 import Image from "next/image";
 import type { RefObject } from "react";
-import { categories } from "@/lib/menu-products";
+
 
 export type CategoryBarProps = {
-  category: string;
-  setCategory: (category: string) => void;
+  categories: (string | null)[];
+  category: string | null;
+  setCategory: (category: string | null) => void;
   categoryButtons: RefObject<(HTMLButtonElement | null)[]>;
   onSearch: () => void;
 };
 export default function CategoryBar({
+  categories,
   category,
   setCategory,
   categoryButtons,
@@ -26,7 +28,7 @@ export default function CategoryBar({
       </button>
       {categories.map((item, index) => (
         <button
-          key={item}
+          key={item ?? ""}
           ref={(element) => {
             categoryButtons.current[index] = element;
           }}
@@ -36,7 +38,9 @@ export default function CategoryBar({
           className={`menu-category${category === item ? " is-active" : ""}`}
         >
           <span className="menu-category-fill" aria-hidden="true" />
-          <span className="menu-category-label">{en ? englishCategory(item) : item}</span>
+          <span className="menu-category-label">
+            {item === null ? (en ? "All" : "همه") : en ? englishCategory(item) : item}
+          </span>
         </button>
       ))}
     </nav>

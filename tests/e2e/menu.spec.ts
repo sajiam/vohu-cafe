@@ -6,6 +6,18 @@ async function menu(page: Page) {
   await expect(page.locator(".menu-top")).toBeVisible();
 }
 
+test("all products are shown by default and after clearing a category", async ({ page }) => {
+  await menu(page);
+  const all = page.getByRole("button", { name: "همه", exact: true });
+  const cards = page.locator(".menu-products .menu-card");
+  await expect(all).toHaveAttribute("aria-current", "page");
+  await expect(cards).toHaveCount(products.length);
+  await page.getByRole("button", { name: "قهوه", exact: true }).click();
+  await expect(cards).toHaveCount(products.filter(p => p.category === "قهوه").length);
+  await all.click();
+  await expect(cards).toHaveCount(products.length);
+});
+
 test("first visit has no saved items", async ({ page }) => {
   await menu(page);
   await page.locator(".menu-favorites").click();

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, type HTMLAttributes } from "react";
 import { motion, prefersReducedMotion } from "@/lib/motion";
 
 // Physical positions from left to right, matching the indicator dots in Figma.
-export const positions = [2, 0, 1];
+const originalPositions = [2, 0, 1];
 const slideGap = 20;
 const autoAdvanceDelay = 3000;
 
@@ -18,7 +18,8 @@ function incomingRotation(dragOffset: number) {
   return (-dragRotation(dragOffset) * 5) / 9;
 }
 
-export function useBannerCarousel(onOpenProduct: (id: string) => void) {
+export function useBannerCarousel(onOpenProduct: (id: string) => void, count: number) {
+  const positions = count === 3 ? originalPositions : Array.from({ length: count }, (_, i) => i);
   const [active, setActive] = useState(0);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -124,18 +125,18 @@ export function useBannerCarousel(onOpenProduct: (id: string) => void) {
     changeRef.current = change;
   });
   useEffect(() => {
-    if (interacting || dragging || opening) return;
+    if (count < 2 || interacting || dragging || opening) return;
     let timer: number;
     const advance = () => {
       if (document.visibilityState === "visible" && !busy.current) {
-        void changeRef.current((active + 1) % positions.length, -1);
+        void changeRef.current((active + 1) % count, -1);
       } else {
         timer = window.setTimeout(advance, autoAdvanceDelay);
       }
     };
     timer = window.setTimeout(advance, autoAdvanceDelay);
     return () => window.clearTimeout(timer);
-  }, [active, dragging, interacting, opening]);
+  }, [active, dragging, interacting, opening, count]);
 
   const preview = dragging && offset !== 0 ? neighbor(offset > 0 ? -1 : 1) : null;
 
@@ -210,6 +211,7 @@ export function useBannerCarousel(onOpenProduct: (id: string) => void) {
       };
   }
   return {
+    positions,
     active,
     offset,
     dragging,

@@ -60,7 +60,10 @@ async function navigate(request, path) {
   if (!cached) return fetch(request);
   try {
     const response = await fetch(request, { signal: AbortSignal.timeout(3000) });
-    return response.ok ? response : cached;
+    if (!response.ok) return cached;
+    const cache = await caches.open(nameOfCache);
+    await cache.put(path, response.clone()).catch(() => {});
+    return response;
   } catch {
     return cached;
   }
@@ -85,6 +88,15 @@ self.addEventListener("fetch", event => {
         if (response.ok) return response;
       } catch { /* Use the original local photo offline. */ }
       return (await caches.match(source, { cacheName: nameOfCache })) || Response.error();
+    })());
+  } else if (path === "/api/photos") {
+    event.respondWith((async () => {
+      const cache = await caches.open(nameOfCache);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+      return response;
     })());
   } else if (/^\/(?:_next\/static|fonts|figma|images)\//.test(path)) {
     event.respondWith(caches.match(request, { cacheName: nameOfCache })

@@ -52,9 +52,11 @@ function prepareTransition(event: React.MouseEvent<HTMLAnchorElement>) {
 
 export default function BottomNavigation({
   active,
+  name,
   className,
 }: {
   active: "menu" | "about";
+  name: string;
   className: string;
 }) {
   const en = useEnglishMenu();
@@ -110,7 +112,7 @@ export default function BottomNavigation({
         onClick={active === "about" ? undefined : prepareTransition}
       >
         {active === "about" && <span className="bottom-navigation-pill" aria-hidden="true" />}
-        <span className="bottom-navigation-label">{en ? "About Vohu" : "درباره کافه وُهو"}</span>
+        <span className="bottom-navigation-label">{en ? "About Vohu" : "درباره " + name}</span>
       </Link>
       <Link
         href="/menu"

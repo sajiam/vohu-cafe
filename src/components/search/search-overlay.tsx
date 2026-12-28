@@ -12,11 +12,13 @@ import useSmoothWheelScroll from "@/hooks/use-smooth-wheel-scroll";
 const RECENT_SEARCHES_KEY = "vohu-recent-searches";
 
 export default function SearchOverlay({
+  products,
   quantities,
   onQuantityChange,
   onOpen,
   onClose,
 }: {
+  products: import("@/lib/menu-products").Product[];
   quantities: Record<string, number>;
   onQuantityChange: (id: string, quantity: number) => void;
   onOpen: (id: string) => void;
@@ -28,7 +30,7 @@ export default function SearchOverlay({
   const input = useRef<HTMLInputElement>(null);
   const nextProduct = useRef<string | null>(null);
   const searchTerm = normalizeSearch(query) ? query.trim() : "";
-  const results = searchProducts(searchTerm);
+  const results = searchProducts(searchTerm, products);
   const state = searchTerm
     ? results.length
       ? "results"

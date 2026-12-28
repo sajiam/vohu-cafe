@@ -1,0 +1,72 @@
+.admin .dash .item-browser.categories {
+  .dash-tools button { height: 44px; padding: 0 8px; gap: 5px; }
+  .dash-tools button:disabled { opacity: .5; }
+  .dash-tools .icon-plus { margin-inline: 3px; }
+  .item-tools {
+    margin-bottom: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--canvas);
+    box-shadow: 0 6px 6px var(--canvas);
+  }
+  .item-tools:has(.save-order) > button:first-child { padding-inline: 9px; }
+  .item-tools .save-order { min-width: 88px; }
+  .category-rows { position: relative; overflow-anchor: none; }
+  .dash-row {
+    justify-content: flex-start;
+    text-align: right;
+    padding-inline: 24px;
+    gap: 8px;
+    border-radius: 20px;
+  }
+  .dash-row b { font: 700 18px/26px var(--font-sans); }
+  .dash-row small, .dash-row > span { flex: none; font-weight: 400; color: var(--secondary); }
+  .dash-row small { margin-left: auto; }
+  .dash-row img { pointer-events: none; flex: none; }
+  &:has(.save-order) .dash-row { padding-inline: 16px 12px; }
+  .dash-row.order-card { scroll-margin-top: 66px; }
+  .category-form::backdrop, .category-delete::backdrop { background: #11131980; }
+  .category-form {
+    form { gap: 16px; }
+    h2 { font-weight: 700; }
+    h2 button, .category-back { background: var(--card); border: var(--edge); }
+    label { gap: 4px; font-size: 13px; }
+    label > span { display: flex; justify-content: space-between; }
+    input { font-size: 16px; font-weight: 600; border-radius: 14px; padding-inline: 12px; }
+    input[aria-invalid="true"] {
+      outline: none;
+      border-color: var(--feedback-error);
+      background: var(--feedback-error-surface);
+    }
+    [role="alert"] { background: transparent; padding: 0; font-size: 12px; }
+    .dash-submit { font-size: 16px; }
+    .dash-submit:disabled { opacity: .32; }
+    .dash-remove { color: var(--feedback-error); }
+  }
+  .category-delete {
+    width: min(310px, 100% - 48px);
+    h2 { font-size: 18px; }
+    .dash-warning { padding: 8px; font-size: 13px; margin-block: 12px; overflow-wrap: anywhere; }
+    strong { display: block; font-size: 15px; }
+    button:not(h2 button) { height: 48px; width: 100%; font-size: 15px; font-weight: 600; gap: 4px; }
+    > .category-back { margin-top: 8px; }
+  }
+  @media (max-width: 359px) {
+    .item-tools .save-order { min-width: 72px; }
+    .dash-tools button { font-size: 13px; padding-inline: 6px; }
+    .dash-row { padding-inline: 16px; }
+  }
+}
+.admin .dash:has(.categories, .banner-browser) .dash-toast {
+  width: min(286px, 100% - 104px);
+  left: max(16px, (100% - 480px) / 2 + 16px);
+  transform: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  svg { flex: none; }
+}

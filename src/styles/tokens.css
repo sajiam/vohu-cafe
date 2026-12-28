@@ -11,6 +11,13 @@
 :root {
   color-scheme: light;
   --canvas: #ffffff;
+  --feedback-error: #c22426;
+  --feedback-error-surface: #fff0f0;
+  --feedback-warning: #a34206;
+  --feedback-warning-surface: #fff1de;
+  --feedback-success: #14744d;
+  --feedback-success-surface: #e6f5ed;
+  --focus-ring: #7650fe;
   --backdrop-color: rgb(0 0 0 / 75%);
   --outer-background: #f3f3f3;
   --card: #fafafa;
@@ -53,6 +60,13 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --canvas: #111214;
+  --feedback-error: #ff8c89;
+  --feedback-error-surface: #402326;
+  --feedback-warning: #ffb66b;
+  --feedback-warning-surface: #42270f;
+  --feedback-success: #70e4ae;
+  --feedback-success-surface: #17382d;
+  --focus-ring: #b6a1ff;
   --outer-background: #0c0d0e;
   --card: #202125;
   --card-border: #323338;

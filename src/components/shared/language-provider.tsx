@@ -17,7 +17,7 @@ export default function LanguageProvider({ children }: { children: ReactNode }) 
   }, [en]);
 
   useEffect(() => {
-    const title = path === "/about"
+    const title = path === "/admin" ? "مدیریت کافه وُهو" : path === "/about"
       ? (en ? "About Vohu Café" : "دربارهٔ کافه وُهو")
       : (en ? "Vohu Café Menu" : "منوی کافه وُهو");
     // Route metadata may stream in after the navigation has committed.

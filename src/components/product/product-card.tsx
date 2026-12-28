@@ -23,7 +23,7 @@ export default function ProductCard({
   const en = useEnglishMenu();
   const list = useContext(ListViewContext);
   const compact = !list && quantity > 0;
-  const name = en ? englishName(product.id) : product.name;
+  const name = en ? englishName(product.id, product.name) : product.name;
   const [opening, setOpening] = useState(false);
   const openingTimer = useRef<number | null>(null);
   useEffect(
@@ -54,7 +54,7 @@ export default function ProductCard({
         className="menu-product-photo"
         aria-label={en ? `Details for ${name}` : `جزئیات ${name}`}
       >
-        <Image src={product.image} alt={name} width={157} height={117} />
+        <Image unoptimized={product.image.startsWith("/api/photos")} src={product.image} alt={name} width={157} height={117} />
       </button>
       <button type="button" onClick={openDetails} className="menu-card-title">
         {name}

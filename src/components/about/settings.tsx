@@ -1,7 +1,10 @@
 "use client";
 
 import { useEnglishMenu } from "@/hooks/use-menu-language";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { hasVisitedDashboard, rememberDashboard } from "@/components/shared/dashboard-access";
 import { savePreference, toggleTheme } from "@/components/shared/preferences";
 import OverlaySheet from "@/components/shared/overlay-sheet";
 
@@ -33,6 +36,26 @@ function revealNotice(node: HTMLParagraphElement | null) {
 
 function SettingsPanel({ close }: { close: () => void }) {
   const en = useEnglishMenu();
+  const [dashboard, setDashboard] = useState(hasVisitedDashboard);
+  useEffect(() => {
+    if (dashboard) return;
+    const controller = new AbortController();
+    const sync = () => setDashboard(hasVisitedDashboard());
+    window.addEventListener("storage", sync);
+    // Pick up sessions created before the shortcut was introduced.
+    fetch("/api/admin", { method: "HEAD", cache: "no-store", signal: controller.signal })
+      .then(response => {
+        if (response.ok) {
+          rememberDashboard();
+          setDashboard(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      window.removeEventListener("storage", sync);
+    };
+  }, [dashboard]);
   const [notice, setNotice] = useState<"installed" | "help">();
   const root = document.documentElement;
   const theme = useSyncExternalStore(subscribe, () => root.dataset.theme);
@@ -66,6 +89,12 @@ function SettingsPanel({ close }: { close: () => void }) {
     </header>
     <div className="settings-scroll" data-sheet-scroll data-sheet-momentum>
       <div className="settings-group">
+        {dashboard && (
+          <Link className="settings-row dashboard-entry" href="/admin" prefetch={false}>
+            {en ? "Open dashboard" : "ورود به داشبورد"}
+            <ChevronLeft size={24} aria-hidden />
+          </Link>
+        )}
         {choices(en).map(([title, key, first, second, , secondLabel, firstIcon, secondIcon]) => (
           <div className="settings-row" key={key}>
             {title}

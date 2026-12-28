@@ -79,27 +79,28 @@ function compact(value: string) {
   return value.replaceAll(" ", "");
 }
 
-function buildIndex() {
+function buildIndex(items: typeof products) {
   const keys = (labels: string[]) => labels.map((label) => compact(normalizeSearch(label)));
   const groups = new Map(
     Object.entries(categories).map(([name, aliases]) => [name, keys([name, ...aliases])]),
   );
-  return products.map((product) => ({
+  return items.map((product) => ({
     product,
     titles: keys([product.name, ...(names[product.id] ?? [])]),
     groups: groups.get(product.category) ?? keys([product.category]),
   }));
 }
 
-let index: ReturnType<typeof buildIndex> | undefined;
+const indexes = new WeakMap<typeof products, ReturnType<typeof buildIndex>>();
 
-export function searchProducts(query: string) {
+export function searchProducts(query: string, items = products) {
   const normalized = normalizeSearch(query);
   if (!normalized) return [];
   const phrase = compact(normalized);
   const words = normalized.split(" ");
   // Stable sorting preserves menu order within the same level of relevance.
-  index ??= buildIndex();
+  const index = indexes.get(items) ?? buildIndex(items);
+  indexes.set(items, index);
   return index
     .map(({ product, titles, groups }) => {
       const inName = (word: string) => titles.some((title) => title.includes(word));
@@ -127,7 +128,8 @@ export function recentSearches(entries: unknown[]) {
   return [...unique.values()];
 }
 
-export function englishName(id: string) {
+export function englishName(id: string, fallback = id) {
+  if (!names[id]) return fallback;
   const name = names[id]?.[0] ?? id;
   return name.replace(/\b[a-z]/g, letter => letter.toUpperCase());
 }

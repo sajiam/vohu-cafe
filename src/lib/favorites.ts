@@ -2,7 +2,7 @@ import { products } from "./menu-products";
 
 const key = "vohu-favorites";
 const sampleKey = "vohu-unavailable-sample-added-v2";
-const productIds = new Set(products.map(product => product.id));
+
 type Quantities = Record<string, number>;
 
 // Keep unsaved changes across client-side navigation if storage is blocked or full.
@@ -23,7 +23,8 @@ export function saveFavorites(values: Quantities) {
   }
 }
 
-export function loadFavorites(): Quantities {
+export function loadFavorites(items = products): Quantities {
+  const productIds = new Set(items.map(product => product.id));
   if (pending) return pending;
   let stored: unknown;
   try {

@@ -12,17 +12,26 @@ import { useFavorites } from "@/hooks/use-favorites";
 import { useBannerLayer } from "@/hooks/use-banner-layer";
 import ProductDetails from "@/components/product/product-details";
 import SearchOverlay from "@/components/search/search-overlay";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { categories, products, type Product } from "@/lib/menu-products";
+import type { Catalog } from "@/lib/catalog";
+import type { Product } from "@/lib/menu-products";
 
-export default function MenuPage() {
+export default function MenuPage({ catalog }: { catalog: Catalog }) {
+  const counted = useRef(false);
+  useEffect(() => {
+    if (counted.current) return;
+    counted.current = true;
+    void fetch("/api/menu-view", { method: "POST", keepalive: true }).catch(() => {});
+  }, []);
+  const { products, banners } = catalog;
+  const categories = [null, ...catalog.categories];
   const en = useEnglishMenu();
-  const [category, setCategory] = useState(categories[0]);
+  const [category, setCategory] = useState<string | null>(null);
   const [panel, setPanel] = useState<"search" | "favorites" | "product" | null>(null);
   const [selected, setSelected] = useState<Product>(products[0]);
   const menu = useBannerLayer();
-  const { quantities, favoritePulse, changeQuantity, savedProducts } = useFavorites();
+  const { quantities, favoritePulse, changeQuantity, savedProducts } = useFavorites(products);
   const categoryButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const moveCategory = (direction: number) => {
     const next = categories.indexOf(category) + direction;
@@ -44,14 +53,14 @@ export default function MenuPage() {
   };
   return (
     <main ref={menu} className="menu-screen">
-      <MenuHeader
+      <MenuHeader name={catalog.profile.name} categories={categories}
         category={category}
         setCategory={setCategory}
         categoryButtons={categoryButtons}
         onSearch={() => setPanel("search")}
       />
-      <BannerCarousel onOpenProduct={openById} />
-      <ProductGrid
+      {banners.length > 0 && <BannerCarousel banners={banners} onOpenProduct={openById} />}
+      <ProductGrid products={products}
         category={category}
         quantities={quantities}
         moveCategory={moveCategory}
@@ -80,10 +89,10 @@ export default function MenuPage() {
             </span>
           )}
         </button>
-        <BottomNavigation active="menu" className="menu-navigation" />
+        <BottomNavigation name={catalog.profile.name} active="menu" className="menu-navigation" />
       </div>
       {panel === "search" && (
-        <SearchOverlay
+        <SearchOverlay products={products}
           quantities={quantities}
           onQuantityChange={changeQuantity}
           onOpen={openById}
