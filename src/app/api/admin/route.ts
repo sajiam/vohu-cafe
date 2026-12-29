@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
-import { cafe, database, publish, readCatalog, weeklyViews } from "@/lib/store";
+import { cafe, database, publish, readCatalog, temporaryStore, weeklyViews } from "@/lib/store";
 
 const cookie = "vohu-admin";
 const lifetime = 8 * 3600;
@@ -74,10 +74,12 @@ export async function POST(req: NextRequest) {
       return result;
     }
     if (data?.action !== "publish") return reply(400);
+    if (temporaryStore) return reply(503);
     const status = publish(data.catalog);
     return status === 200 ? reply(200, readCatalog()) : reply(status);
   }
   if (!session(req)) return reply(401);
+  if (temporaryStore) return reply(503);
   const image = sharp(Buffer.from(await req.arrayBuffer()), { limitInputPixels: 25000000 });
   const info = await image.metadata().catch(() => null);
   if (!info || !["jpeg", "png", "webp"].includes(info.format)) return reply(415);

@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { banners } from "./banners";
 import { categories, products } from "./menu-products";
@@ -7,10 +8,12 @@ import { defaultProfile, validCatalog, type Catalog } from "./catalog";
 
 // Resolve the tenant on the server only. Phase one serves a single cafe.
 export const cafe = "vohu";
+// Vercel functions only have instance-local writable storage by default.
+export const temporaryStore = process.env.VERCEL === "1" && !process.env.VOHU_DATA_DIR;
 let connection: DatabaseSync | undefined;
 export function database() {
   if (connection) return connection;
-  const dir = process.env.VOHU_DATA_DIR || join(process.cwd(), ".vohu");
+  const dir = process.env.VOHU_DATA_DIR || join(temporaryStore ? tmpdir() : process.cwd(), ".vohu");
   mkdirSync(dir, { recursive: true });
   const db = new DatabaseSync(join(dir, "menu.sqlite"));
   db.exec(`
