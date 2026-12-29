@@ -134,7 +134,7 @@ export default function Settings() {
   return <>
     <button className="menu-favorites about-settings" aria-label={en ? "Settings" : "تنظیمات"} aria-haspopup="dialog"
       aria-expanded={open} onClick={() => setOpen(true)}><Icon name="gear" /></button>
-    {open && <OverlaySheet position="bottom" label={en ? "Settings" : "تنظیمات"} className="settings-sheet"
+    {open && <OverlaySheet closeOnDownDragAnywhere position="bottom" label={en ? "Settings" : "تنظیمات"} className="settings-sheet"
       onExit={() => setOpen(false)}>
       {close => <SettingsPanel close={close} />}
     </OverlaySheet>}
