@@ -89,8 +89,8 @@ export async function POST(req: NextRequest) {
   if (!body) return reply(415);
   const id = randomUUID();
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`vohu/${id}.webp`, body, { access: "public", contentType: "image/webp" });
-    await sql`INSERT INTO photos VALUES (${cafe},${id},${Buffer.from(blob.url)})`;
+    const blob = await put(`vohu/${id}.webp`, body, { access: "private", contentType: "image/webp" });
+    await sql`INSERT INTO photos VALUES (${cafe},${id},${Buffer.from(blob.pathname)})`;
   } else {
     await sql`INSERT INTO photos VALUES (${cafe},${id},${body})`;
   }
