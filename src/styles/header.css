@@ -14,6 +14,7 @@
   height: 40px;
   margin: 0 var(--page-inset);
 }
+.snow-toggle,
 .theme-toggle {
   width: 40px;
   height: 40px;
@@ -22,6 +23,18 @@
   border-radius: 50%;
   position: relative;
   background: var(--control);
+}
+.snow-toggle {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  color: var(--heading);
+}
+body:has(.snow-toggle[aria-pressed="false"]) .snowfall {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow-toggle { display: none; }
 }
 .theme-toggle::before,
 .theme-toggle::after {
@@ -44,9 +57,11 @@
   transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .snow-toggle,
   .theme-toggle {
     transition: transform 140ms ease-out, background-color 200ms ease;
   }
+  .snow-toggle:active,
   .theme-toggle:active {
     transform: scale(0.92);
   }

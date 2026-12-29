@@ -16,6 +16,8 @@ html.theme-reveal::view-transition-new(root) {
 }
 
 .about-screen {
+  touch-action: pinch-zoom;
+  user-select: none;
   --about-inset: calc((100% - min(100%, var(--content-width))) / 2 + 12px);
   position: relative;
   min-height: 100dvh;
@@ -146,6 +148,7 @@ html.theme-reveal::view-transition-new(root) {
 }
 .settings-sheet header .settings-icon { width: 24px; height: 24px; }
 .settings-scroll {
+  touch-action: none;
   width: 100%;
   margin-inline: auto;
   min-height: 0;
@@ -317,7 +320,7 @@ html.theme-reveal::view-transition-new(root) {
   100% { opacity: 0; transform: translateY(-2px); }
 }
 
-.about-brand { height:auto; max-height:65dvh; overflow:auto; justify-content:safe center; }
+.about-brand { touch-action: pinch-zoom; height:auto; max-height:65dvh; overflow:auto; justify-content:safe center; }
 .about-brand :is(h1,p) { white-space:normal; overflow-wrap:anywhere; }
 .about-brand a { text-decoration:underline; }
 .menu-header h1,.bottom-navigation-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

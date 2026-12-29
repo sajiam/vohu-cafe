@@ -8,6 +8,6 @@ export const metadata = {
   description: "دربارهٔ کافه وُهو و دسترسی به منوی کافه.",
 };
 
-export default function AboutPage() {
-  return <AboutScreen profile={readCatalog().profile} />;
+export default async function AboutPage() {
+  return <AboutScreen profile={(await readCatalog()).profile} />;
 }

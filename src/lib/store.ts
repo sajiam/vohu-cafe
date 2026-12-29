@@ -1,67 +1,54 @@
-import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { cafe, sql } from "./database";
 import { banners } from "./banners";
-import { categories, products } from "./menu-products";
+import { products } from "./menu-products";
 import { defaultProfile, validCatalog, type Catalog } from "./catalog";
-
-// Resolve the tenant on the server only. Phase one serves a single cafe.
-export const cafe = "vohu";
-// Vercel functions only have instance-local writable storage by default.
-export const temporaryStore = process.env.VERCEL === "1" && !process.env.VOHU_DATA_DIR;
-let connection: DatabaseSync | undefined;
-export function database() {
-  if (connection) return connection;
-  const dir = process.env.VOHU_DATA_DIR || join(temporaryStore ? tmpdir() : process.cwd(), ".vohu");
-  mkdirSync(dir, { recursive: true });
-  const db = new DatabaseSync(join(dir, "menu.sqlite"));
-  db.exec(`
-    PRAGMA busy_timeout=5000;
-    PRAGMA journal_mode=WAL;
-    CREATE TABLE IF NOT EXISTS menus (cafe TEXT PRIMARY KEY, revision INTEGER, content TEXT);
-    CREATE TABLE IF NOT EXISTS photos (cafe TEXT, id TEXT, body BLOB, PRIMARY KEY(cafe,id));
-    CREATE TABLE IF NOT EXISTS sessions (cafe TEXT, token TEXT, expires INTEGER, PRIMARY KEY(cafe,token));
-    CREATE TABLE IF NOT EXISTS attempts (cafe TEXT PRIMARY KEY, since INTEGER, failures INTEGER);
-    CREATE TABLE IF NOT EXISTS menu_views (cafe TEXT, day TEXT, views INTEGER NOT NULL, PRIMARY KEY(cafe, day));
-  `);
-  db.prepare("INSERT OR IGNORE INTO menus VALUES (?,1,?)")
-    .run(cafe, JSON.stringify({ categories, products, banners }));
-  connection = db;
-  return db;
-}
 
 const tehranDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" });
 
-export function recordView() {
-  database().prepare(`INSERT INTO menu_views VALUES (?, ?, 1)
-    ON CONFLICT(cafe, day) DO UPDATE SET views=views+1`).run(cafe, tehranDay.format());
+export async function recordView() {
+  await sql`INSERT INTO menu_views VALUES (${cafe}, ${tehranDay.format()}, 1)
+    ON CONFLICT(cafe, day) DO UPDATE SET views=menu_views.views+1`;
 }
 
-export function weeklyViews() {
+export async function weeklyViews() {
   const today = Date.parse(tehranDay.format());
-  const read = database().prepare("SELECT views FROM menu_views WHERE cafe=? AND day=?");
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today - (6 - index) * 86400000);
-    const day = date.toISOString().slice(0, 10);
-    return { day, views: Number(read.get(cafe, day)?.views ?? 0) };
-  });
+  const days = Array.from({ length: 7 }, (_, index) =>
+    new Date(today - (6 - index) * 86400000).toISOString().slice(0, 10));
+  const rows = await sql`SELECT day,views FROM menu_views WHERE cafe=${cafe} AND day BETWEEN ${days[0]} AND ${days[6]}`;
+  return days.map(day => ({ day, views: Number(rows.find(row => row.day === day)?.views ?? 0) }));
 }
 
-export function readCatalog(): Catalog {
-  const row = database().prepare("SELECT * FROM menus WHERE cafe=?").get(cafe)!;
+export async function readCatalog(): Promise<Catalog> {
+  const [row] = await sql`SELECT * FROM menus WHERE cafe=${cafe}`;
   return { profile: defaultProfile, ...JSON.parse(String(row.content)), revision: row.revision };
 }
 
 const originals = new Set([...products, ...banners].map(p => p.image));
-export function publish(data: Catalog) {
-  const db = database();
-  const lookup = db.prepare("SELECT 1 FROM photos WHERE cafe=? AND id=?");
-  const prefix = "/api/photos?id=";
-  if (!validCatalog(data, path => originals.has(path) ||
-    (path.startsWith(prefix) && !!lookup.get(cafe, path.slice(prefix.length))))) return 400;
+export async function publish(data: Catalog) {
+  const images = new Set<string>();
+  if (!validCatalog(data, path => {
+    if (originals.has(path)) return true;
+    if (!/^\/api\/photos\?id=[a-f0-9-]{36}$/.test(path)) return false;
+    images.add(path.split("=")[1]);
+    return true;
+  })) return 400;
+  if (images.size) {
+    const rows = await sql`SELECT id FROM photos WHERE cafe=${cafe}`;
+    for (const row of rows) images.delete(String(row.id));
+    if (images.size) return 400;
+  }
   const { categories, products, banners, profile, revision } = data;
-  const result = db.prepare("UPDATE menus SET content=?,revision=revision+1 WHERE cafe=? AND revision=?")
-    .run(JSON.stringify({ categories, products, banners, profile }), cafe, revision);
-  return result.changes ? 200 : 409;
+  const content = JSON.stringify({ categories, products, banners, profile });
+  const rows = await sql`UPDATE menus SET content=${content},revision=revision+1
+    WHERE cafe=${cafe} AND revision=${revision} RETURNING revision`;
+  return rows.length ? 200 : 409;
+}
+
+export async function readPublicCatalog() {
+  const catalog = await readCatalog();
+  const now = Date.now();
+  catalog.products = catalog.products.filter(item => !item.hidden);
+  catalog.banners = catalog.banners.filter(b => b.visible !== false &&
+    (!b.schedule || (b.schedule.start <= now && now < b.schedule.end)));
+  return catalog;
 }

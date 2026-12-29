@@ -1,10 +1,15 @@
 import type { Product } from "./menu-products";
 
-export type Banner = { id: string; name: string; image: string };
+export type Banner = { id: string; name: string; image: string;
+  visible?: boolean; destination?: string; schedule?: { start: number; end: number };
+};
 export const defaultProfile = {
  name: "کافه وُهو", slogan: "لحظات بهتر، با قهوه خوب", address: "", phone: "", instagram: "", hours: "",
 };
-export type Profile = typeof defaultProfile;
+export type Profile = typeof defaultProfile & {
+  schedule?: { start: string; end: string; open: boolean }[];
+  position?: { x: number; y: number };
+};
 export type Catalog = {
   revision: number;
   profile: Profile;
@@ -26,6 +31,10 @@ export function validCatalog(data: Catalog, hasImage: (path: string) => boolean)
         return typeof value === "string" && value.length <= 160;
       }) || !/^[a-zA-Z0-9._]{0,30}$/.test(p.instagram) ||
       !/^[+0-9 ()-]{0,24}$/.test(p.phone)) return false;
+  if (p.schedule !== undefined && (!Array.isArray(p.schedule) || p.schedule.length !== 7 ||
+      !p.schedule.every(day => day && typeof day.open === "boolean" &&
+        [day.start, day.end].every(t => typeof t === "string" && /^(?:[01]\d|2[0-3]):[03]0$/.test(t))))) return false;
+  if (p.position !== undefined && (!p.position || !Number.isFinite(p.position.x) || !Number.isFinite(p.position.y))) return false;
   const { categories, products, banners } = data;
   if (!Array.isArray(categories) || !Array.isArray(products) || !Array.isArray(banners)) return false;
   if (!categories.length || categories.length > 60 || products.length > 500 || banners.length > 10) return false;
@@ -35,11 +44,16 @@ export function validCatalog(data: Catalog, hasImage: (path: string) => boolean)
     if (!p || !label(p.id) || !/^[a-z0-9-]+$/.test(p.id) || p.id in Object.prototype ||
         ids.has(p.id) || !categories.includes(p.category) || !label(p.name) ||
         !Number.isSafeInteger(p.price) || p.price < 0 || p.price > 999999999 ||
-        typeof p.available !== "boolean" || typeof p.description !== "string" ||
+        (p.hidden !== undefined && typeof p.hidden !== "boolean") || typeof p.available !== "boolean" || typeof p.description !== "string" ||
         p.description.length > 1200 || (p.ingredients !== undefined && !label(p.ingredients, 500)) ||
         !label(p.image, 150) || !hasImage(p.image)) return false;
     ids.add(p.id);
   }
-  return banners.every(b => b && ids.has(b.id) && label(b.name) && label(b.image, 150) && hasImage(b.image))
+  return banners.every(b => b && label(b.id) && /^[a-z0-9-]+$/.test(b.id) &&
+    (b.destination === undefined ? ids.has(b.id) : b.destination === "" || ids.has(b.destination)) &&
+    (b.visible === undefined || typeof b.visible === "boolean") &&
+    (b.schedule === undefined || (b.schedule && Number.isSafeInteger(b.schedule.start) &&
+      Number.isSafeInteger(b.schedule.end) && b.schedule.end > b.schedule.start)) &&
+    label(b.name) && label(b.image, 150) && hasImage(b.image))
     && new Set(banners.map(b => b.id)).size === banners.length;
 }
