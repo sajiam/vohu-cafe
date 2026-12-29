@@ -43,3 +43,12 @@ export async function publish(data: Catalog) {
     WHERE cafe=${cafe} AND revision=${revision} RETURNING revision`;
   return rows.length ? 200 : 409;
 }
+
+export async function readPublicCatalog() {
+  const catalog = await readCatalog();
+  const now = Date.now();
+  catalog.products = catalog.products.filter(item => !item.hidden);
+  catalog.banners = catalog.banners.filter(b => b.visible !== false &&
+    (!b.schedule || (b.schedule.start <= now && now < b.schedule.end)));
+  return catalog;
+}

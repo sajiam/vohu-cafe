@@ -1,8 +1,8 @@
 import { readdir } from "node:fs/promises";
-import { readCatalog } from "@/lib/store";
+import { readPublicCatalog } from "@/lib/store";
 
 export async function GET() {
-  const { products, banners } = await readCatalog();
+  const { products, banners } = await readPublicCatalog();
   const fonts = await readdir("public/fonts");
   const icons = await readdir("public/figma");
   return Response.json({
