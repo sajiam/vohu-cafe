@@ -121,7 +121,7 @@ export function Dashboard({ data, logout, busy, error, sampleWeek, initialSectio
   return (
     <div className="dash" data-menu={section === 1} data-cafe={section === 2} data-settings={section === 3}>
       <div className="dash-top">
-        <h1><Icon name={links[section][0]} />{links[section][1]}</h1>
+        <h1 key={section}><Icon name={links[section][0]} />{links[section][1]}</h1>
         <a href="/menu" target="_blank" rel="noopener">{section >= 2 ? <>پیش‌نمایش<Icon name="eye" /></> : <>مشاهده منو<Icon name="preview" /></>}</a>
         <button className="theme-toggle" aria-label="تغییر حالت روشن و تیره" onClick={toggleTheme} />
       </div>
@@ -137,7 +137,7 @@ export function Dashboard({ data, logout, busy, error, sampleWeek, initialSectio
           </div>
           <Visits sample={sampleWeek} />
         </div>}
-        {section === 1 && <div className="dash-tabs">
+        {section === 1 && <div className="dash-tabs" style={{ "--index": tab } as React.CSSProperties}>
           {["آیتم‌ها", "دسته‌بندی‌ها", "بنرها"].map((name, i) => (
             <button key={name} aria-pressed={tab === i} onClick={() => navigate(1, i)}>{name}</button>
           ))}
@@ -166,7 +166,7 @@ export function Dashboard({ data, logout, busy, error, sampleWeek, initialSectio
             ))}
           </div>
         </div>
-        <div className="dash-products">
+        <div key={category} className="dash-products">
           {items.map(product => <ProductCard key={product.id} product={product} edit={edit} />)}
         </div>
         {!items.length && <p>آیتمی با این فیلترها نیست.</p>}
@@ -176,7 +176,7 @@ export function Dashboard({ data, logout, busy, error, sampleWeek, initialSectio
           logout={logout} busy={busy} error={error} />}
       </div>
       <div className="dash-footer">
-        <nav aria-label="بخش‌های مدیریت">
+        <nav style={{ "--index": section } as React.CSSProperties} aria-label="بخش‌های مدیریت">
           {links.map(([icon, label], i) => (
             <button key={icon} aria-label={label} aria-current={i === section ? "page" : undefined}
               onClick={() => navigate(i)}>

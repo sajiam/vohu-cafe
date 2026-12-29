@@ -1,11 +1,9 @@
 .admin .dash[data-cafe="true"] {
-  --bottom-gap: max(26px, env(safe-area-inset-bottom));
   position: relative;
   .dash-top h1 { font-size: 20px; }
   .dash-top a { min-width: 97px; font-size: 14px; font-weight: 500; padding-inline: 6px; }
   .icon-eye { width: 18px; height: 18px; }
-  .dash-scroll { grid-row: 2 / 4; grid-column: 1; padding-block: 12px calc(164px + var(--bottom-gap)); }
-  .dash-footer { grid-row: 3; grid-column: 1; z-index: 1; }
+  .dash-scroll { padding-block: 12px calc(164px + var(--bottom-gap)); }
   .cafe-info {
     display: grid;
     gap: 12px;

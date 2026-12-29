@@ -17,7 +17,6 @@ export default function Admin() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [pin, setPin] = useState("");
-  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,15 +36,6 @@ export default function Admin() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    if (!signedIn) return;
-    const timer = setTimeout(() => {
-      setPin("");
-      setSignedIn(false);
-    }, 650);
-    return () => clearTimeout(timer);
-  }, [signedIn]);
-
   async function authenticate(action: "login" | "logout") {
     setBusy(true);
     setError("");
@@ -60,7 +50,7 @@ export default function Admin() {
       } else if (response.ok) {
         setData(await response.json());
         rememberDashboard();
-        setSignedIn(true);
+        setPin("");
       } else {
         setPin("");
         setError(messages[response.status] || "درخواست انجام نشد");
@@ -73,13 +63,12 @@ export default function Admin() {
     }
   }
 
-  if (!data || signedIn) {
+  if (!data) {
     return (
       <Login
         pin={pin}
         busy={busy}
         error={error}
-        signedIn={signedIn}
         onChange={(value) => {
           setError("");
           setPin(value);

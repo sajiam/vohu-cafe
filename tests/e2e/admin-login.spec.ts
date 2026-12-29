@@ -50,7 +50,7 @@ test("admin login normalizes digits, handles invalid codes and restores a sessio
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 320);
   await pin.fill("٠٩٨٧٦٥");
   await expect(alert).toHaveCount(0);
-  await pin.press("Enter");
+
   const dashboard = page.getByRole("heading", { name: "داشبورد", exact: true });
   await expect(dashboard).toBeVisible();
   await expect(page.locator(".dash-bars button")).toHaveCount(7);

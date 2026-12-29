@@ -53,9 +53,6 @@
     border-color: var(--feedback-error);
     background: var(--feedback-error-surface);
   }
-  [data-state="success"] span {
-    border-color: var(--feedback-success);
-  }
   #login-message {
     min-height: 36px;
     margin-top: 8px;

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ChevronLeft } from "lucide-react";
 import "./login.css";
 
@@ -8,21 +9,24 @@ type Props = {
   pin: string;
   busy: boolean;
   error: string;
-  signedIn: boolean;
   onChange: (pin: string) => void;
   onSubmit: () => void;
 };
 
-export function Login({ pin, busy, error, signedIn, onChange, onSubmit }: Props) {
-  const ready = !busy && !signedIn && pin.length === 6;
-  const message = signedIn
-    ? "در حال ورود به داشبورد…"
-    : busy ? "در حال بررسی…" : "رمز اختصاصی ۶ رقمی را وارد کنید.";
+export function Login({ pin, busy, error, onChange, onSubmit }: Props) {
+  const ready = !busy && pin.length === 6;
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(onSubmit, 600);
+    return () => window.clearTimeout(timer);
+  }, [ready, pin, onSubmit]);
+
+  const message = busy ? "در حال بررسی…" : "رمز اختصاصی ۶ رقمی را وارد کنید.";
 
   return (
     <main className="admin-login" dir="rtl" lang="fa">
       <form
-        data-state={error ? "error" : signedIn ? "success" : "input"}
+        data-state={error ? "error" : "input"}
         onSubmit={(event) => {
           event.preventDefault();
           if (ready) onSubmit();
@@ -41,7 +45,7 @@ export function Login({ pin, busy, error, signedIn, onChange, onSubmit }: Props)
             required
             minLength={6}
             maxLength={6}
-            readOnly={busy || signedIn}
+            readOnly={busy}
             value={pin}
             onChange={(event) => onChange(digits(event.target.value).replace(/\D/g, ""))}
           />

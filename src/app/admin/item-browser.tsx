@@ -81,7 +81,7 @@ export function ItemBrowser({ products, categories, category, filter, edit, reor
           </div>
         </>}
       </div>
-      <div className="dash-products" {...(draft && grid)}>
+      <div key={category} className="dash-products" {...(draft && grid)}>
         {visible.map((product, i) => draft ? (
           <button className="menu-card order-card" key={product.id} {...bindings(i)} aria-label={`جابجایی ${product.name}`}>
             <span className="menu-product-photo">
