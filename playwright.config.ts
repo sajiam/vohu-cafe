@@ -19,6 +19,8 @@ export default defineConfig({
   },
   webServer: {
     env: {
+      DATABASE_URL: process.env.VOHU_TEST_DATABASE_URL || "",
+      BLOB_READ_WRITE_TOKEN: "",
       VOHU_DATA_DIR: join(tmpdir(), "vohu-e2e-" + randomUUID()),
       VOHU_ADMIN_PIN: "098765",
       VOHU_ADMIN_PASSWORD: randomUUID(),

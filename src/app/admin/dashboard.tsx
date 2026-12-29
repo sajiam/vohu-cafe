@@ -5,7 +5,8 @@ import { QuickActions } from "./quick-actions";
 import { BannerBrowser, BannerForm, initialBanners } from "./banner-browser";
 import { ItemBrowser, ProductCard } from "./item-browser";
 import { ChevronLeft, CircleCheck } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { usePublish } from "./use-publish";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { toggleTheme } from "@/components/shared/preferences";
 import type { Catalog } from "@/lib/catalog";
 import { EditItem, type Item, Icon } from "./item-form";
@@ -89,6 +90,12 @@ export function Dashboard({ data, logout, busy, error, sampleWeek, initialSectio
   const [editing, edit] = useState<Item>();
   const [adding, setAdding] = useState<"banner" | "category">();
   const [banners, setBanners] = useState(() => initialBanners(data.banners, !!sampleWeek));
+  const draft = useMemo(() => ({
+    revision: data.revision, products, categories,
+    profile: { ...info, instagram: info.instagram.replace(/^@/, "") },
+    banners: banners.map(b => products.some(p => p.id === b.destination) ? b : { ...b, destination: "" }),
+  }), [data.revision, products, categories, info, banners]);
+  const publication = usePublish(draft, !!sampleWeek);
   const [notice, notify] = useState("");
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -206,7 +213,11 @@ export function Dashboard({ data, logout, busy, error, sampleWeek, initialSectio
           edit(undefined);
           notify(!editing.id ? "آیتم اضافه شد" : updated ? "تغییرات ذخیره شد" : "آیتم حذف شد");
         }} />}
-      {notice && <div className="dash-toast" role="status">{notice}{section === 1 && tab !== 0 && <CircleCheck size={20} />}</div>}
+      {publication.status && <div className="dash-toast" role="status">
+        {publication.status}
+        {publication.status !== "در حال ذخیره…" && <button onClick={publication.retry}>تلاش مجدد</button>}
+      </div>}
+      {!publication.status && notice && <div className="dash-toast" role="status">{notice}{section === 1 && tab !== 0 && <CircleCheck size={20} />}</div>}
     </div>
   );
 }

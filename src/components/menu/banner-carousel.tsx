@@ -50,7 +50,7 @@ export default function BannerCarousel({ banners, onOpenProduct }: { banners: Ba
               tabIndex={active === index ? 0 : -1}
               aria-hidden={active !== index}
               aria-label={en ? `Details for ${englishName(banner.id, banner.name)}` : `جزئیات ${banner.name}`}
-              onClick={() => openBanner(banner.id)}
+              onClick={() => openBanner(banner.destination ?? banner.id)}
             >
               <Image
                 className="banner-slide-image"

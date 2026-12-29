@@ -8,7 +8,7 @@ type Point = { x: number; y: number };
 
 export function initialInfo(profile: Profile) {
   return { ...profile, instagram: profile.instagram ? "@" + profile.instagram : "",
-    schedule: week, position: { x: 0, y: 0 } };
+    schedule: profile.schedule ?? week, position: profile.position ?? { x: 0, y: 0 } };
 }
 type Info = ReturnType<typeof initialInfo>;
 

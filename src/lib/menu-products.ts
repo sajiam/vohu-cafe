@@ -7,6 +7,7 @@ export type Product = {
   description: string;
   ingredients?: string;
   available: boolean;
+  hidden?: boolean;
 };
 
 // Estimates in tomans for one serving, pending the café's final prices.

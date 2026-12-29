@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import { readCatalog } from "@/lib/store";
 
 export async function GET() {
-  const { products, banners } = readCatalog();
+  const { products, banners } = await readCatalog();
   const fonts = await readdir("public/fonts");
   const icons = await readdir("public/figma");
   return Response.json({

@@ -1,10 +1,13 @@
-import { cafe, database } from "@/lib/store";
+import { cafe, sql } from "@/lib/database";
 
-export function GET(request: Request) {
+export async function GET(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
-  const row = database().prepare("SELECT body FROM photos WHERE cafe=? AND id=?").get(cafe, id);
+  if (!id) return new Response(null, { status: 404 });
+  const [row] = await sql`SELECT body FROM photos WHERE cafe=${cafe} AND id=${id}`;
   if (!row) return new Response(null, { status: 404 });
-  return new Response(new Uint8Array(row.body as Uint8Array), {
+  const body = Buffer.from(row.body as Uint8Array);
+  if (body.toString("ascii", 0, 8) === "https://") return Response.redirect(body.toString(), 302);
+  return new Response(new Uint8Array(body), {
     headers: { "Content-Type": "image/webp", "Cache-Control": "public,max-age=31536000,immutable" },
   });
 }

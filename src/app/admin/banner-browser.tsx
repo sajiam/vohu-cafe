@@ -11,7 +11,7 @@ import "./banner-browser.css";
 type Entry = Banner & { destination: string; visible: boolean; schedule?: Schedule };
 
 export function initialBanners(banners: Banner[], preview: boolean): Entry[] {
-  const entries = banners.map(b => ({ ...b, visible: true, destination: b.id }));
+  const entries = banners.map(b => ({ ...b, visible: b.visible ?? true, destination: b.destination ?? b.id }));
   if (!preview) return entries;
   const [pizza, croissant, cookie] = entries;
   return [pizza, { ...cookie, schedule: defaultRange() }, { ...croissant, destination: "", visible: false }];
