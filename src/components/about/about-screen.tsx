@@ -1,7 +1,8 @@
 "use client";
 
 import { useEnglishMenu } from "@/hooks/use-menu-language";
-import { useRef, type PointerEvent } from "react";
+import { Navigation } from "lucide-react";
+import { useEffect, useState, useRef, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import Settings from "./settings";
 import Image from "next/image";
@@ -9,8 +10,45 @@ import BottomNavigation from "@/components/navigation/bottom-navigation";
 
 import { defaultProfile, type Profile } from "@/lib/catalog";
 
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tehran", weekday: "short", hour: "2-digit", minute: "2-digit",
+});
+
+function OpeningHours({ profile, en }: { profile: Profile; en: boolean }) {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const update = () => setNow(clock.format(new Date()));
+    update();
+    const timer = setInterval(update, 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const day = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(now.slice(0, 3));
+  const time = now.slice(-5);
+  const today = profile.schedule?.[day];
+  const yesterday = profile.schedule?.[(day + 6) % 7];
+  const overnight = yesterday?.open && yesterday.start >= yesterday.end && time < yesterday.end;
+  const open = today ? overnight || (today.open && time >= today.start &&
+    (today.end <= today.start || time < today.end)) : time >= "08:00" && time < "23:00";
+  const hours = profile.hours || (profile.schedule
+    ? today?.open ? <bdi>{today.start} – {today.end}</bdi> : today && (en ? "Closed" : "تعطیل")
+    : en ? "Daily from 8 AM to 11 PM" : "همه روزه از ۸ صبح تا ۱۱ شب");
+
+  return <>
+    <div className="about-status">
+      <dt hidden>{en ? "Status" : "وضعیت"}</dt><dd>
+      {now && (!profile.hours || today) && <span data-open={!!open}>
+        {open ? (en ? "Open now" : "الان بازیم") : (en ? "Closed now" : "الان بسته‌ایم")}
+      </span>}</dd>
+    </div>
+    <div>
+      <dt>{profile.schedule && !profile.hours ? (en ? "Today’s hours" : "ساعت کاری امروز") : (en ? "Opening hours" : "ساعت کاری")}</dt>
+      <dd>{hours}</dd>
+    </div>
+  </>;
+}
+
 export default function AboutScreen({ profile }: { profile: Profile }) {
-  const { name, slogan, address, phone, instagram, hours } = profile;
+  const { name, slogan, address, phone, instagram } = profile;
   const en = useEnglishMenu();
   const router = useRouter();
   const gesture = useRef<{
@@ -83,10 +121,19 @@ export default function AboutScreen({ profile }: { profile: Profile }) {
       <header className="about-brand">
         <h1>{en && name === defaultProfile.name ? "Vohu Café" : name}</h1>
         <p>{en && slogan === defaultProfile.slogan ? "Better moments with good coffee" : slogan}</p>
-        {hours && <p>{hours}</p>}
-        {address && <p>{address}</p>}
-        {phone && <a dir="ltr" href={"tel:" + phone}>{phone}</a>}
-        {instagram && <a dir="ltr" href={"https://instagram.com/" + instagram}>@{instagram}</a>}
+        <dl className="about-details">
+          <OpeningHours profile={profile} en={en} />
+          {address && <div><dt>{en ? "Address" : "آدرس کافه"}</dt><dd dir="auto">{address}</dd></div>}
+          {phone && <div><dt>{en ? "Phone" : "شماره تماس"}</dt>
+            <dd><a dir="ltr" href={"tel:" + phone.replace(/[^+0-9]/g, "")}>{phone}</a></dd>
+          </div>}
+          {instagram && <div><dt>{en ? "Instagram" : "اینستاگرام"}</dt>
+            <dd><a dir="ltr" href={"https://instagram.com/" + instagram}>@{instagram}</a></dd>
+          </div>}
+        </dl>
+        {address && <a className="about-map" href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(address)}>
+          <span><Navigation size={16} />{en ? "Directions" : "مسیریابی"}</span>
+        </a>}
       </header>
       <Settings />
       <BottomNavigation name={name} active="about" className="about-navigation" />

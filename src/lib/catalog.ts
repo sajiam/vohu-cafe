@@ -4,7 +4,7 @@ export type Banner = { id: string; name: string; image: string;
   visible?: boolean; destination?: string; schedule?: { start: number; end: number };
 };
 export const defaultProfile = {
- name: "کافه وُهو", slogan: "لحظات بهتر، با قهوه خوب", address: "", phone: "", instagram: "", hours: "",
+ name: "کافه وُهو", slogan: "لحظات بهتر، با قهوه خوب", address: "رشت، بلوار گیلان، خیابان ۱۷۶", phone: "0911 132 9900", instagram: "vohu.cafe", hours: "",
 };
 export type Profile = typeof defaultProfile & {
   schedule?: { start: string; end: string; open: boolean }[];
