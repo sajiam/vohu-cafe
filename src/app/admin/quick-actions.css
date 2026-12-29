@@ -48,3 +48,31 @@
   .quick-category { display: contents; }
 }
 [data-theme="dark"] .admin .dash[data-menu="true"] :is(.item-add,.quick-close) img { filter: brightness(0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .admin .dash[data-menu="true"] .quick-actions[open] {
+    &::backdrop { animation: quick-dim 200ms ease-out; }
+    .quick-close img {
+      animation: quick-turn 340ms cubic-bezier(.22, 1.5, .45, 1);
+    }
+    > button:not(.quick-close) {
+      transform-origin: calc(100% - 30px) bottom;
+      animation: quick-rise 320ms cubic-bezier(.22, 1.28, .4, 1) backwards;
+      &:nth-last-child(3) { animation-delay: 45ms; }
+      &:nth-last-child(4) { animation-delay: 90ms; }
+    }
+  }
+}
+
+@keyframes quick-dim {
+  from { opacity: 0; }
+}
+@keyframes quick-turn {
+  from { rotate: 0deg; scale: .8; }
+  to { rotate: 45deg; scale: 1; }
+}
+@keyframes quick-rise {
+  from { opacity: 0; transform: translateY(36px) scale(.7); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
